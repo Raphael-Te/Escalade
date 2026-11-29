@@ -4,7 +4,7 @@ Prototype associatif pour repérer les sites d'escalade du Cotentin, consulter l
 
 ## Fonctionnalités
 
-- Carte interactive Leaflet sur fond OpenStreetMap, avec marqueurs par coordonnées : cercles verts pour les voies extérieures, orange pour les blocs et carrés bleus avec pictogramme de bâtiment pour les salles intérieures. Si Leaflet ou les tuiles ne sont pas disponibles, une carte schématique de secours reste affichée.
+- Carte interactive Leaflet sur fond OpenStreetMap, cadrée sur l’ensemble du Cotentin, avec marqueurs par coordonnées : cercles verts pour les voies extérieures, orange pour les blocs et carrés bleus avec pictogramme de bâtiment pour les salles intérieures. Si Leaflet ou les tuiles ne sont pas disponibles, une carte schématique de secours reste affichée.
 - Filtres par environnement (extérieur/intérieur) et discipline (voie/bloc).
 - Catalogue des sites référencés dans [topos.json](./topos.json).
 - Formulaire public de proposition d'un topo, avec lien HTTPS facultatif vers son image.
