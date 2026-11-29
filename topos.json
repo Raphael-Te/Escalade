@@ -1,107 +1,110 @@
 [
-  {
-    "id": "demo-nord",
-    "name": "Secteur Nord (démo)",
-    "place": "Nord du Cotentin",
-    "environment": "outdoor",
-    "disciplines": ["voie"],
-    "coordinates": [49.67, -1.72],
-    "description": "Emplacement et contenu fictifs pour illustrer une fiche de site extérieur.",
-    "accessNote": "Donnée de démonstration : ne pas utiliser pour préparer une sortie.",
-    "routes": [
-      { "id": "demo-nord-1", "name": "La traversée des ajoncs", "grade": "5b", "length": "18 m", "status": "Ouverte", "line": "M20 60 L29 46 L38 49 L47 31 L57 35 L69 14" },
-      { "id": "demo-nord-2", "name": "Le petit surplomb", "grade": "6a", "length": "22 m", "status": "Ouverte", "line": "M20 60 L30 54 L37 39 L47 42 L54 25 L64 30 L69 14" }
-    ]
-  },
-  {
-    "id": "demo-ouest",
-    "name": "Bloc de la côte Ouest (démo)",
-    "place": "Façade ouest du Cotentin",
-    "environment": "outdoor",
-    "disciplines": ["bloc"],
-    "coordinates": [49.56, -1.88],
-    "description": "Emplacement et contenu fictifs pour illustrer une fiche de bloc extérieur.",
-    "accessNote": "Donnée de démonstration : ne pas utiliser pour préparer une sortie.",
-    "routes": [
-      { "id": "demo-ouest-1", "name": "Le passage du goéland", "grade": "4", "length": "6 mouvements", "status": "Ouvert", "line": "M15 57 L26 48 L35 35 L45 40 L55 23 L70 16" },
-      { "id": "demo-ouest-2", "name": "La dalle tranquille", "grade": "5", "length": "5 mouvements", "status": "Ouvert", "line": "M15 57 L24 50 L34 44 L44 36 L55 27 L70 16" }
-    ]
-  },
-  {
-    "id": "demo-est",
-    "name": "Paroi de l’Est (démo)",
-    "place": "Centre-est du Cotentin",
-    "environment": "outdoor",
-    "disciplines": ["voie"],
-    "coordinates": [49.53, -1.42],
-    "description": "Emplacement et contenu fictifs pour illustrer une fiche de site extérieur.",
-    "accessNote": "Donnée de démonstration : ne pas utiliser pour préparer une sortie.",
-    "routes": [
-      { "id": "demo-est-1", "name": "Le granit du matin", "grade": "5c", "length": "20 m", "status": "Ouverte", "line": "M20 60 L27 51 L38 53 L44 37 L54 32 L61 21 L69 14" },
-      { "id": "demo-est-2", "name": "À marée haute", "grade": "6b", "length": "24 m", "status": "Ouverte", "line": "M20 60 L30 42 L37 46 L45 27 L55 34 L62 18 L69 14" },
-      { "id": "demo-est-3", "name": "Les prises cachées", "grade": "5a", "length": "16 m", "status": "Fermée", "line": "M20 60 L29 50 L38 42 L45 45 L54 29 L69 14" }
-    ]
-  },
-  {
-    "id": "demo-sud",
-    "name": "Blocs des landes (démo)",
-    "place": "Sud du Cotentin",
-    "environment": "outdoor",
-    "disciplines": ["bloc"],
-    "coordinates": [49.39, -1.57],
-    "description": "Emplacement et contenu fictifs pour illustrer une fiche de bloc extérieur.",
-    "accessNote": "Donnée de démonstration : ne pas utiliser pour préparer une sortie.",
-    "routes": [
-      { "id": "demo-sud-1", "name": "Le dos rond", "grade": "6a", "length": "7 mouvements", "status": "Ouvert", "line": "M15 57 L25 51 L33 36 L44 40 L52 25 L61 29 L70 16" },
-      { "id": "demo-sud-2", "name": "Petit échauffement", "grade": "3", "length": "4 mouvements", "status": "Ouvert", "line": "M15 57 L27 48 L38 43 L49 35 L58 26 L70 16" }
-    ]
-  },
-  {
-    "id": "the-roof-martinvast",
-    "name": "The Roof Cherbourg",
-    "place": "Rue de la Liberté, 50690 Martinvast",
-    "environment": "indoor",
-    "disciplines": ["bloc"],
-    "coordinates": [49.5980739, -1.662269],
-    "description": "Salle d'escalade intérieure à Martinvast. Le site officiel présente 650 m² de surface de grimpe répartis sur plusieurs espaces.",
-    "accessNote": "Accès public payant. Vérifiez les horaires, tarifs et conditions d'accès auprès de la salle avant de vous déplacer.",
-    "sourceUrl": "https://www.theroofcherbourg.com/",
-    "routes": []
-  },
-  {
-    "id": "mur-baquesne",
-    "name": "Mur d'escalade de Baquesne",
-    "place": "Gymnase de Baquesne, 2 bis rue du Soissonnais, Cherbourg-en-Cotentin",
-    "environment": "indoor",
-    "disciplines": ["voie"],
-    "coordinates": [49.6282574, -1.6311753],
-    "description": "Structure artificielle d'escalade utilisée pour les séances du Club Alpin Français du Cotentin.",
-    "accessNote": "Accès via les créneaux et activités du club, pas une salle en accès libre. Horaires susceptibles de changer selon la saison et l'encadrement.",
-    "sourceUrl": "https://cotentin.ffcam.fr/infos.html",
-    "routes": []
-  },
-  {
-    "id": "mur-digosville",
-    "name": "Mur d'escalade de Digosville",
-    "place": "Espace Michel Lepoittevin, Digosville",
-    "environment": "indoor",
-    "disciplines": ["voie"],
-    "coordinates": [49.6299462, -1.530231],
-    "description": "Structure artificielle d'escalade utilisée pour les séances du Club Alpin Français du Cotentin.",
-    "accessNote": "Accès via les créneaux et activités du club, pas une salle en accès libre. Horaires susceptibles de changer selon la saison et l'encadrement.",
-    "sourceUrl": "https://cotentin.ffcam.fr/infos.html",
-    "routes": []
-  },
-  {
-    "id": "mur-flamanville",
-    "name": "Mur d'escalade de Flamanville",
-    "place": "Salle omnisports, Flamanville",
-    "environment": "indoor",
-    "disciplines": ["voie"],
-    "coordinates": [49.530079, -1.860916],
-    "description": "Structure artificielle d'escalade utilisée pour certaines séances du Club Alpin Français du Cotentin.",
-    "accessNote": "Accès via les créneaux et activités du club, pas une salle en accès libre. Vérifiez le calendrier du club avant de vous déplacer.",
-    "sourceUrl": "https://cotentin.ffcam.fr/infos.html",
-    "routes": []
-  }
+    {
+          "id": "rocheville-bois-des-roches",
+          "name": "Le Bois des Roches (Rocheville)",
+          "place": "Le Bois des Roches, Rocheville, 50260",
+          "environment": "outdoor",
+          "disciplines": ["bloc"],
+          "coordinates": [49.4937515, -1.5927100],
+          "description": "Site naturel de blocs dans le Bois des Roches. Les tracés et cotations ne sont pas encore intégrés.",
+          "accessNote": "Point indicatif au centre du bois, pas à l'entrée ni à un secteur précis. Vérifiez le topo et les conditions d'accès avant de partir.",
+          "sourceUrl": "https://sites.google.com/view/caffmeux/escalade-en-normandie/rocheville",
+          "routes": []
+    },
+    {
+          "id": "sideville-bloc",
+          "name": "Forêt de Sideville",
+          "place": "Sideville, Manche",
+          "environment": "outdoor",
+          "disciplines": ["bloc"],
+          "coordinates": [49.582829, -1.67402],
+          "description": "Site de bloc en sous-bois. Les tracés et cotations ne sont pas encore intégrés à la carte.",
+          "accessNote": "Point indicatif du site, pas nécessairement l'entrée ou le parking. Consultez le topo des Caffmeux et vérifiez les conditions d'accès avant de partir.",
+          "sourceUrl": "https://www.camptocamp.org/waypoints/109498",
+          "routes": []
+    },
+    {
+          "id": "roche-qui-pend",
+          "name": "La Roche qui Pend",
+          "place": "Rue de la Roche qui Pend, Cherbourg-en-Cotentin, 50100",
+          "environment": "outdoor",
+          "disciplines": ["voie"],
+          "coordinates": [49.6217962, -1.6206099],
+          "description": "Site naturel de voie. Aucun tracé ni cotation n'est encore intégré à la carte.",
+          "accessNote": "Vérifiez les conditions d'accès et l'état des voies auprès du Club Alpin Français du Cotentin avant votre sortie.",
+          "sourceUrl": "https://cotentin.ffcam.fr/infos.html",
+          "routes": []
+    },
+    {
+          "id": "landemer-castel-vendon",
+          "name": "Landemer / Castel Vendon",
+          "place": "Point de vue du Landemer, Urville-Nacqueville",
+          "environment": "outdoor",
+          "disciplines": ["voie"],
+          "coordinates": [49.683609, -1.784262],
+          "description": "Site naturel de voie du secteur Castel Vendon. Aucun tracé ni cotation n'est encore intégré à la carte.",
+          "accessNote": "Vérifiez les conditions d'accès et l'état des voies auprès du Club Alpin Français du Cotentin avant votre sortie.",
+          "sourceUrl": "https://cotentin.ffcam.fr/infos.html",
+          "routes": []
+    },
+    {
+          "id": "the-roof-martinvast",
+          "name": "The Roof Cherbourg",
+          "place": "Rue de la Liberté, 50690 Martinvast",
+          "environment": "indoor",
+          "disciplines": ["bloc"],
+          "coordinates": [49.5980739, -1.662269],
+          "description": "Salle d'escalade intérieure à Martinvast. Le site officiel présente 650 m² de surface de grimpe répartis sur plusieurs espaces.",
+          "accessNote": "Accès public payant. Vérifiez les horaires, tarifs et conditions d'accès auprès de la salle avant de vous déplacer.",
+          "sourceUrl": "https://www.theroofcherbourg.com/",
+          "routes": []
+    },
+    {
+          "id": "arcade-sideville",
+          "name": "ARCADE Escalade",
+          "place": "17 bis La Juliennerie, 50690 Sideville",
+          "environment": "indoor",
+          "disciplines": ["bloc"],
+          "coordinates": [49.5850262, -1.6865784],
+          "description": "Salle intérieure de bloc de l'association ARCADE à Sideville. Aucun tracé n'est encore intégré à la carte.",
+          "accessNote": "Le point affiché est une localisation approximative de La Juliennerie. Vérifiez les horaires et modalités d'accès directement auprès du club; l'accès libre n'est pas confirmé.",
+          "sourceUrl": "https://www.ffme.fr/club/4232/",
+          "routes": []
+    },
+    {
+          "id": "mur-baquesne",
+          "name": "Mur d'escalade de Baquesne",
+          "place": "Gymnase de Baquesne, 2 bis rue du Soissonnais, Cherbourg-en-Cotentin",
+          "environment": "indoor",
+          "disciplines": ["voie"],
+          "coordinates": [49.6282574, -1.6311753],
+          "description": "Structure artificielle d'escalade utilisée pour les séances du Club Alpin Français du Cotentin.",
+          "accessNote": "Accès via les créneaux et activités du club, pas une salle en accès libre. Horaires susceptibles de changer selon la saison et l'encadrement.",
+          "sourceUrl": "https://cotentin.ffcam.fr/infos.html",
+          "routes": []
+    },
+    {
+          "id": "mur-digosville",
+          "name": "Mur d'escalade de Digosville",
+          "place": "Espace Michel Lepoittevin, Digosville",
+          "environment": "indoor",
+          "disciplines": ["voie"],
+          "coordinates": [49.6299462, -1.530231],
+          "description": "Structure artificielle d'escalade utilisée pour les séances du Club Alpin Français du Cotentin.",
+          "accessNote": "Accès via les créneaux et activités du club, pas une salle en accès libre. Horaires susceptibles de changer selon la saison et l'encadrement.",
+          "sourceUrl": "https://cotentin.ffcam.fr/infos.html",
+          "routes": []
+    },
+    {
+          "id": "mur-flamanville",
+          "name": "Mur d'escalade de Flamanville",
+          "place": "Salle omnisports, Flamanville",
+          "environment": "indoor",
+          "disciplines": ["voie"],
+          "coordinates": [49.530079, -1.860916],
+          "description": "Structure artificielle d'escalade utilisée pour certaines séances du Club Alpin Français du Cotentin.",
+          "accessNote": "Accès via les créneaux et activités du club, pas une salle en accès libre. Vérifiez le calendrier du club avant de vous déplacer.",
+          "sourceUrl": "https://cotentin.ffcam.fr/infos.html",
+          "routes": []
+    }
 ]
