@@ -81,7 +81,7 @@
     const disciplinesFor = site => Array.isArray(site.disciplines) ? site.disciplines : [site.discipline || "voie"];
     const disciplineLabel = site => disciplinesFor(site).map(value => value === "bloc" ? "Bloc" : "Voie").join(" · ");
     const environmentLabel = site => site.environment === "indoor" ? "Salle intérieure" : "Site extérieur";
-    const markerKind = site => site.environment === "indoor" ? "indoor" : disciplinesFor(site).includes("bloc") ? "bloc" : "route";
+    const markerKind = site => site.environment === "indoor" ? "indoor" : disciplinesFor(site).includes("bloc") ? "bloc" : "voie";
 
     function matchesFilters(site) {
       return (environmentFilter === "all" || site.environment === environmentFilter) &&
