@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f4ef">
+  <title>Grimpe Cotentin — Sites d’escalade</title>
+  <link rel="preconnect" href="https://unpkg.com">
+  <link rel="preconnect" href="https://tile.openstreetmap.org">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1d2925;
+      --muted: #68746d;
+      --paper: #f5f4ef;
+      --card: #fffefa;
+      --green: #214f40;
+      --green-light: #e7f0e9;
+      --orange: #e8854d;
+      --line: #e7e6df;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); }
+    button { font: inherit; }
+    .topbar {
+      height: 74px; padding: 0 5.2%; display: flex; align-items: center;
+      justify-content: space-between; background: var(--card); border-bottom: 1px solid var(--line);
+    }
+    .brand { display: flex; gap: 11px; align-items: center; font-weight: 800; letter-spacing: -.04em; font-size: 19px; }
+    .brand-mark {
+      width: 35px; height: 35px; border-radius: 11px; display: grid; place-items: center;
+      color: white; background: var(--green);
+    }
+    .brand-mark svg { width: 22px; height: 22px; }
+    .top-link { color: var(--green); text-decoration: none; font-size: 13px; font-weight: 700; }
+    main { max-width: 1440px; margin: 0 auto; padding: 34px 5.2% 48px; }
+    .intro { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 24px; }
+    .eyebrow { color: var(--green); text-transform: uppercase; letter-spacing: .13em; font-size: 11px; font-weight: 800; }
+    h1 { margin: 7px 0 6px; font-size: clamp(29px, 4vw, 42px); letter-spacing: -.055em; line-height: 1.05; }
+    .intro p { margin: 0; max-width: 600px; color: var(--muted); font-size: 14px; line-height: 1.55; }
+    .count { flex: 0 0 auto; color: var(--muted); font-size: 13px; }
+    .count strong { color: var(--ink); font-size: 19px; margin-right: 4px; }
+    .notice {
+      padding: 11px 14px; margin-bottom: 16px; border: 1px solid #e8d2b5; border-radius: 10px;
+      background: #fff8ed; color: #74532e; font-size: 12px; line-height: 1.5;
+    }
+    .layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(340px, .9fr); gap: 18px; align-items: stretch; }
+    .map-card, .detail-card { min-width: 0; background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+    .map-head { padding: 18px 20px 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .map-head h2, .detail-head h2 { margin: 0; font-size: 16px; letter-spacing: -.02em; }
+    .filters { display: flex; gap: 6px; }
+    .filter {
+      cursor: pointer; border: 1px solid var(--line); border-radius: 999px; padding: 7px 12px;
+      color: var(--muted); background: transparent; font-size: 11px; font-weight: 750;
+    }
+    .filter:hover { border-color: #9aada2; color: var(--green); }
+    .filter[aria-pressed="true"] { border-color: var(--green); background: var(--green); color: white; }
+    #map { width: 100%; height: 510px; background: #e7ece7; }
+    .map-foot {
+      padding: 12px 18px; display: flex; justify-content: space-between; align-items: center;
+      gap: 12px; color: var(--muted); font-size: 11px;
+    }
+    .map-foot a { color: var(--green); }
+    .legend { display: flex; gap: 14px; align-items: center; }
+    .legend span { display: inline-flex; gap: 6px; align-items: center; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+    .dot.boulder { background: var(--orange); }
+    .detail-card { padding: 20px; }
+    .detail-top { display: flex; justify-content: space-between; gap: 12px; align-items: start; }
+    .detail-head h2 { font-size: 21px; }
+    .detail-head p { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+    .type-badge { border-radius: 999px; padding: 6px 9px; white-space: nowrap; background: var(--green-light); color: var(--green); font-size: 10px; font-weight: 800; }
+    .type-badge.boulder { background: #fff0e6; color: #a64c1d; }
+    .site-description { margin: 17px 0; font-size: 13px; line-height: 1.55; color: #55615a; }
+    .section-title { display: flex; justify-content: space-between; align-items: center; margin: 18px 0 9px; }
+    .section-title h3 { margin: 0; font-size: 13px; }
+    .section-title span { font-size: 11px; color: var(--muted); }
+    .routes { display: grid; gap: 9px; }
+    .route {
+      display: grid; grid-template-columns: 90px minmax(0, 1fr); min-height: 82px;
+      overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: #fff;
+    }
+    .route-sketch { background: #edf0e9; display: grid; place-items: center; }
+    .route-sketch svg { width: 78px; height: 66px; }
+    .route-info { padding: 10px 11px; display: flex; flex-direction: column; justify-content: center; }
+    .route-title { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+    .route-title strong { font-size: 12px; }
+    .grade { color: var(--green); font-size: 11px; font-weight: 800; }
+    .route-meta { margin-top: 5px; color: var(--muted); font-size: 10px; }
+    .open-state { color: #34734e; font-weight: 750; }
+    .empty { color: var(--muted); font-size: 13px; padding: 16px 0; }
+    .select-hint { display: none; color: var(--muted); padding: 30px 0; font-size: 13px; }
+    .leaflet-popup-content-wrapper { border-radius: 10px; }
+    .popup-title { font-weight: 800; font-size: 13px; }
+    .popup-type { margin-top: 3px; color: #68746d; font-size: 11px; }
+    .leaflet-container { font-family: inherit; }
+    @media (max-width: 900px) {
+      main { padding: 28px 4% 36px; }
+      .layout { grid-template-columns: 1fr; }
+      #map { height: 420px; }
+    }
+    @media (max-width: 560px) {
+      .topbar { height: 62px; padding: 0 4%; }
+      main { padding-top: 24px; }
+      .intro { display: block; }
+      .count { display: block; margin-top: 14px; }
+      .map-head { align-items: start; flex-direction: column; }
+      #map { height: 360px; }
+      .map-foot { align-items: start; flex-direction: column; }
+      .filters { width: 100%; }
+      .filter { flex: 1; }
+      .detail-card { padding: 17px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Grimpe Cotentin, accueil">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 20 10.2 6l3.2 7 2.2-4L21 20M8 20h12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      Grimpe <span style="color:var(--green)">Cotentin</span>
+    </a>
+    <a class="top-link" href="#carte">Explorer les sites&nbsp; ↗</a>
+  </header>
+
+  <main>
+    <section class="intro">
+      <div>
+        <div class="eyebrow">Le Cotentin à portée de prise</div>
+        <h1>Trouvez votre prochain spot.</h1>
+        <p>Explorez les sites d’escalade du territoire, repérez les secteurs et consultez les voies ou blocs proposés par la communauté.</p>
+      </div>
+      <div class="count"><strong id="site-count">0</strong> sites affichés</div>
+    </section>
+
+    <div class="notice"><strong>Prototype — données de démonstration.</strong> Les sites, coordonnées, voies et cotations ci-dessous sont fictifs et ne décrivent pas des ouvertures réelles. À remplacer par des informations vérifiées avec l’association.</div>
+
+    <section class="layout" id="carte" aria-label="Carte et détails des sites">
+      <div class="map-card">
+        <div class="map-head">
+          <h2>Sites autour de vous</h2>
+          <div class="filters" role="group" aria-label="Filtrer par type de site">
+            <button class="filter" type="button" data-filter="all" aria-pressed="true">Tous</button>
+            <button class="filter" type="button" data-filter="voie" aria-pressed="false">Voie</button>
+            <button class="filter" type="button" data-filter="bloc" aria-pressed="false">Bloc</button>
+          </div>
+        </div>
+        <div id="map" role="region" aria-label="Carte interactive des sites d'escalade dans le Cotentin"></div>
+        <div class="map-foot">
+          <div class="legend"><span><i class="dot"></i> Voie</span><span><i class="dot boulder"></i> Bloc</span></div>
+          <span>Carte © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a></span>
+        </div>
+      </div>
+
+      <aside class="detail-card" aria-live="polite">
+        <div id="site-details"></div>
+      </aside>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const sites = [
+      {
+        id: "nord", name: "Secteur Nord", place: "Démonstration · nord du Cotentin", type: "voie",
+        coordinates: [49.67, -1.72], description: "Exemple de fiche pour un site de voie. Ajoutez ici les accès, consignes locales et informations utiles avant publication.",
+        routes: [
+          { name: "La traversée des ajoncs", grade: "5b", length: "18 m", status: "Ouverte", line: "M20 60 L29 46 L38 49 L47 31 L57 35 L69 14" },
+          { name: "Le petit surplomb", grade: "6a", length: "22 m", status: "Ouverte", line: "M20 60 L30 54 L37 39 L47 42 L54 25 L64 30 L69 14" }
+        ]
+      },
+      {
+        id: "ouest", name: "Bloc de la côte Ouest", place: "Démonstration · façade ouest", type: "bloc",
+        coordinates: [49.56, -1.88], description: "Exemple de secteur de bloc. La fiche pourra préciser le nombre de blocs, les départs et les éventuelles restrictions d’accès.",
+        routes: [
+          { name: "Le passage du goéland", grade: "4", length: "6 mouvements", status: "Ouvert", line: "M15 57 L26 48 L35 35 L45 40 L55 23 L70 16" },
+          { name: "La dalle tranquille", grade: "5", length: "5 mouvements", status: "Ouvert", line: "M15 57 L24 50 L34 44 L44 36 L55 27 L70 16" }
+        ]
+      },
+      {
+        id: "est", name: "Paroi de l’Est", place: "Démonstration · centre-est", type: "voie",
+        coordinates: [49.53, -1.42], description: "Exemple de site de voie avec plusieurs lignes. Les données de topo et les conditions d’ouverture restent à confirmer.",
+        routes: [
+          { name: "Le granit du matin", grade: "5c", length: "20 m", status: "Ouverte", line: "M20 60 L27 51 L38 53 L44 37 L54 32 L61 21 L69 14" },
+          { name: "À marée haute", grade: "6b", length: "24 m", status: "Ouverte", line: "M20 60 L30 42 L37 46 L45 27 L55 34 L62 18 L69 14" },
+          { name: "Les prises cachées", grade: "5a", length: "16 m", status: "Fermée", line: "M20 60 L29 50 L38 42 L45 45 L54 29 L69 14" }
+        ]
+      },
+      {
+        id: "sud", name: "Blocs des landes", place: "Démonstration · sud du Cotentin", type: "bloc",
+        coordinates: [49.39, -1.57], description: "Exemple de zone de bloc. Les informations de protection, de respect du milieu et de stationnement sont à renseigner.",
+        routes: [
+          { name: "Le dos rond", grade: "6a", length: "7 mouvements", status: "Ouvert", line: "M15 57 L25 51 L33 36 L44 40 L52 25 L61 29 L70 16" },
+          { name: "Petit échauffement", grade: "3", length: "4 mouvements", status: "Ouvert", line: "M15 57 L27 48 L38 43 L49 35 L58 26 L70 16" }
+        ]
+      }
+    ];
+
+    const map = L.map("map", { scrollWheelZoom: false }).setView([49.54, -1.63], 9);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    }).addTo(map);
+
+    const markers = new Map();
+    const iconFor = (type, selected = false) => L.divIcon({
+      className: "",
+      html: `<span style="display:block;width:${selected ? 22 : 18}px;height:${selected ? 22 : 18}px;border:3px solid white;border-radius:50%;background:${type === "bloc" ? "#e8854d" : "#214f40"};box-shadow:0 2px 8px #18372e66"></span>`,
+      iconSize: [selected ? 22 : 18, selected ? 22 : 18],
+      iconAnchor: [selected ? 11 : 9, selected ? 11 : 9]
+    });
+
+    let activeSiteId = sites[0].id;
+    let activeFilter = "all";
+
+    function routeSvg(line) {
+      return `<svg viewBox="0 0 86 72" role="img" aria-label="Schéma illustratif du tracé"><path d="M8 63 77 63M15 62 22 53 30 55 38 41 46 45 52 30 60 34 68 18 73 13" fill="none" stroke="#a9b5aa" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="${line}" fill="none" stroke="#e56e37" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="60" r="3" fill="#214f40"/><path d="M68 14h5v5" fill="none" stroke="#214f40" stroke-width="1.5"/></svg>`;
+    }
+
+    function renderDetails(site) {
+      const details = document.getElementById("site-details");
+      if (!site || (activeFilter !== "all" && site.type !== activeFilter)) {
+        details.innerHTML = '<div class="select-hint" style="display:block">Choisissez un site sur la carte pour consulter ses secteurs.</div>';
+        return;
+      }
+      const isBoulder = site.type === "bloc";
+      const visibleRoutes = site.routes;
+      details.innerHTML = `
+        <div class="detail-top">
+          <div class="detail-head"><h2>${site.name}</h2><p>${site.place}</p></div>
+          <span class="type-badge ${isBoulder ? "boulder" : ""}">${isBoulder ? "Bloc" : "Voie"}</span>
+        </div>
+        <p class="site-description">${site.description}</p>
+        <div class="section-title"><h3>${isBoulder ? "Blocs" : "Voies"} et lignes</h3><span>${visibleRoutes.length} tracés</span></div>
+        <div class="routes">${visibleRoutes.map(route => `
+          <article class="route">
+            <div class="route-sketch">${routeSvg(route.line)}</div>
+            <div class="route-info">
+              <div class="route-title"><strong>${route.name}</strong><span class="grade">${route.grade}</span></div>
+              <div class="route-meta">${route.length} · <span class="${route.status.startsWith("Ouvert") ? "open-state" : ""}">${route.status}</span></div>
+            </div>
+          </article>`).join("")}</div>`;
+    }
+
+    function selectSite(site) {
+      activeSiteId = site.id;
+      renderDetails(site);
+      sites.forEach(item => {
+        const marker = markers.get(item.id);
+        if (marker) marker.setIcon(iconFor(item.type, item.id === activeSiteId));
+      });
+    }
+
+    function renderMarkers() {
+      sites.forEach(site => {
+        const shouldShow = activeFilter === "all" || site.type === activeFilter;
+        const marker = markers.get(site.id);
+        if (shouldShow && !marker) {
+          const created = L.marker(site.coordinates, { icon: iconFor(site.type, site.id === activeSiteId) })
+            .addTo(map)
+            .bindPopup(`<div class="popup-title">${site.name}</div><div class="popup-type">${site.type === "bloc" ? "Bloc" : "Voie"} · emplacement de démonstration</div>`);
+          created.on("click", () => selectSite(site));
+          markers.set(site.id, created);
+        } else if (!shouldShow && marker) {
+          map.removeLayer(marker);
+          markers.delete(site.id);
+        }
+      });
+      const count = sites.filter(site => activeFilter === "all" || site.type === activeFilter).length;
+      document.getElementById("site-count").textContent = count;
+      const selected = sites.find(site => site.id === activeSiteId);
+      if (!selected || (activeFilter !== "all" && selected.type !== activeFilter)) {
+        const next = sites.find(site => activeFilter === "all" || site.type === activeFilter);
+        if (next) selectSite(next);
+        else renderDetails(null);
+      } else {
+        renderDetails(selected);
+      }
+    }
+
+    document.querySelectorAll(".filter").forEach(button => {
+      button.addEventListener("click", () => {
+        activeFilter = button.dataset.filter;
+        document.querySelectorAll(".filter").forEach(item => item.setAttribute("aria-pressed", String(item === button)));
+        renderMarkers();
+      });
+    });
+
+    renderMarkers();
+  </script>
+</body>
+</html>
