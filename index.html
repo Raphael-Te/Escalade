@@ -27,7 +27,7 @@
     </section>
     <section class="explorer" id="carte" aria-label="Carte interactive et détails des sites">
       <div class="panel">
-        <div class="panel-heading"><h2>Sites du Cotentin</h2><span id="map-count">Chargement…</span></div>
+        <div class="panel-heading"><h2>Carte du Cotentin</h2><span id="map-count">Chargement…</span></div>
         <div class="map-wrap">
           <div id="interactive-map" class="interactive-map" role="application" aria-label="Carte interactive des sites d’escalade du Cotentin"></div>
           <svg class="map-svg" viewBox="0 0 760 470" role="group" aria-label="Carte schématique interactive du Cotentin">
@@ -68,7 +68,7 @@
   <script>
     const markers = document.getElementById("map-markers");
     let interactiveMap = null; const showMapFallback = () => { document.body.classList.remove("leaflet-ready"); const caption=document.getElementById("map-caption"); if (caption) caption.textContent="Fond de carte indisponible : la carte schématique de secours est affichée. Vérifiez votre connexion Internet."; };
-    if (typeof window.L !== "undefined") { interactiveMap = L.map("interactive-map", {scrollWheelZoom:false}).setView([49.60, -1.69], 9); const tiles = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19, attribution:"&copy; <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap contributors</a>"}).addTo(interactiveMap); tiles.on("tileerror", showMapFallback); document.body.classList.add("leaflet-ready"); } else { showMapFallback(); }
+    if (typeof window.L !== "undefined") { interactiveMap = L.map("interactive-map", {scrollWheelZoom:false}).fitBounds([[49.20, -2.05], [49.80, -1.15]], {padding:[20,20], maxZoom:9}); const tiles = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:19, attribution:"&copy; <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap contributors</a>"}).addTo(interactiveMap); tiles.on("tileerror", showMapFallback); document.body.classList.add("leaflet-ready"); } else { showMapFallback(); }
     const interactiveMarkers = interactiveMap ? L.layerGroup().addTo(interactiveMap) : null;
     const details = document.getElementById("site-details");
     const siteList = document.getElementById("site-list");
