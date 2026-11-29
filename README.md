@@ -4,7 +4,7 @@ Prototype associatif pour repérer les sites d'escalade du Cotentin, consulter l
 
 ## Fonctionnalités
 
-- Carte interactive Leaflet sur fond OpenStreetMap, avec marqueurs positionnés à partir des coordonnées des sites.
+- Carte interactive Leaflet sur fond OpenStreetMap, avec marqueurs positionnés à partir des coordonnées des sites. Si Leaflet ou les tuiles ne sont pas disponibles, une carte schématique de secours reste affichée.
 - Filtres par environnement (extérieur/intérieur) et discipline (voie/bloc).
 - Catalogue des sites référencés dans [topos.json](./topos.json).
 - Formulaire public de proposition d'un topo, avec lien HTTPS facultatif vers son image.
@@ -41,7 +41,7 @@ Les informations d'accès, d'ouverture et d'équipement peuvent évoluer. Avant 
 
 ## Démarrer en local
 
-L'interface est écrite en HTML, CSS et JavaScript natifs ; Leaflet 1.9.4 est chargé depuis un CDN et les tuiles depuis OpenStreetMap. Aucun paquet npm n'est nécessaire, mais une connexion Internet est requise pour le fond de carte. Le catalogue est chargé avec `fetch`, donc le site doit être servi en HTTP (ne pas ouvrir directement `index.html` en `file://`). Les marqueurs peuvent être approximatifs : la carte ne remplace pas un topo de référence.
+L'interface est écrite en HTML, CSS et JavaScript natifs ; Leaflet 1.9.4 est chargé depuis cdnjs et les tuiles depuis OpenStreetMap. Aucun paquet npm n'est nécessaire. Une connexion Internet est requise pour le fond OSM ; si Leaflet ou les tuiles ne chargent pas, la carte schématique de secours s'affiche et les filtres ainsi que le catalogue restent utilisables. Le catalogue est chargé avec `fetch`, donc le site doit être servi en HTTP (ne pas ouvrir directement `index.html` en `file://`). Les marqueurs peuvent être approximatifs : la carte ne remplace pas un topo de référence.
 
 ### Aperçu statique
 
