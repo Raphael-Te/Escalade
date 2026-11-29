@@ -3,451 +3,220 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f4ef">
+  <meta name="theme-color" content="#f4f6f2">
   <title>Grimpe Cotentin — Sites d’escalade</title>
-  <link rel="preconnect" href="https://unpkg.com">
-  <link rel="preconnect" href="https://tile.openstreetmap.org">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <style>
-    :root {
-      color-scheme: light;
-      --ink: #1d2925;
-      --muted: #68746d;
-      --paper: #f5f4ef;
-      --card: #fffefa;
-      --green: #214f40;
-      --green-light: #e7f0e9;
-      --orange: #e8854d;
-      --line: #e7e6df;
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    }
-
-    * { box-sizing: border-box; }
-    body { margin: 0; background: var(--paper); color: var(--ink); }
-    button { font: inherit; }
-    .topbar {
-      height: 74px; padding: 0 5.2%; display: flex; align-items: center;
-      justify-content: space-between; background: var(--card); border-bottom: 1px solid var(--line);
-    }
-    .brand { display: flex; gap: 11px; align-items: center; font-weight: 800; letter-spacing: -.04em; font-size: 19px; }
-    .brand-mark {
-      width: 35px; height: 35px; border-radius: 11px; display: grid; place-items: center;
-      color: white; background: var(--green);
-    }
-    .brand-mark svg { width: 22px; height: 22px; }
-    .top-link { color: var(--green); text-decoration: none; font-size: 13px; font-weight: 700; }
-    main { max-width: 1440px; margin: 0 auto; padding: 34px 5.2% 48px; }
-    .intro { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 24px; }
-    .eyebrow { color: var(--green); text-transform: uppercase; letter-spacing: .13em; font-size: 11px; font-weight: 800; }
-    h1 { margin: 7px 0 6px; font-size: clamp(29px, 4vw, 42px); letter-spacing: -.055em; line-height: 1.05; }
-    .intro p { margin: 0; max-width: 600px; color: var(--muted); font-size: 14px; line-height: 1.55; }
-    .count { flex: 0 0 auto; color: var(--muted); font-size: 13px; }
-    .count strong { color: var(--ink); font-size: 19px; margin-right: 4px; }
-    .notice {
-      padding: 11px 14px; margin-bottom: 16px; border: 1px solid #e8d2b5; border-radius: 10px;
-      background: #fff8ed; color: #74532e; font-size: 12px; line-height: 1.5;
-    }
-    .layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(340px, .9fr); gap: 18px; align-items: stretch; }
-    .map-card, .detail-card { min-width: 0; background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
-    .map-head { padding: 18px 20px 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-    .map-head h2, .detail-head h2 { margin: 0; font-size: 16px; letter-spacing: -.02em; }
-    .filters { display: flex; gap: 6px; flex-wrap: wrap; }
-    .filter-group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-    .filter-label { color: var(--muted); font-size: 10px; font-weight: 750; margin-right: 2px; }
-    .filter {
-      cursor: pointer; border: 1px solid var(--line); border-radius: 999px; padding: 7px 12px;
-      color: var(--muted); background: transparent; font-size: 11px; font-weight: 750;
-    }
-    .filter:hover { border-color: #9aada2; color: var(--green); }
-    .filter[aria-pressed="true"] { border-color: var(--green); background: var(--green); color: white; }
-    #map { width: 100%; height: 510px; background: #e7ece7; }
-    .map-foot {
-      padding: 12px 18px; display: flex; justify-content: space-between; align-items: center;
-      gap: 12px; color: var(--muted); font-size: 11px;
-    }
-    .map-foot a { color: var(--green); }
-    .legend { display: flex; gap: 14px; align-items: center; }
-    .legend span { display: inline-flex; gap: 6px; align-items: center; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
-    .dot.boulder { background: var(--orange); }
-    .detail-card { padding: 20px; }
-    .detail-top { display: flex; justify-content: space-between; gap: 12px; align-items: start; }
-    .detail-head h2 { font-size: 21px; }
-    .detail-head p { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
-    .type-badge { border-radius: 999px; padding: 6px 9px; white-space: nowrap; background: var(--green-light); color: var(--green); font-size: 10px; font-weight: 800; }
-    .type-badge.boulder { background: #fff0e6; color: #a64c1d; }
-    .type-badge.indoor { background: #eef0ff; color: #4a5398; }
-    .site-description { margin: 17px 0; font-size: 13px; line-height: 1.55; color: #55615a; }
-    .section-title { display: flex; justify-content: space-between; align-items: center; margin: 18px 0 9px; }
-    .section-title h3 { margin: 0; font-size: 13px; }
-    .section-title span { font-size: 11px; color: var(--muted); }
-    .routes { display: grid; gap: 9px; }
-    .route {
-      display: grid; grid-template-columns: 90px minmax(0, 1fr); min-height: 82px;
-      overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: #fff;
-    }
-    .route-sketch { background: #edf0e9; display: grid; place-items: center; }
-    .route-sketch svg { width: 78px; height: 66px; }
-    .route-info { padding: 10px 11px; display: flex; flex-direction: column; justify-content: center; }
-    .route-title { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
-    .route-title strong { font-size: 12px; }
-    .grade { color: var(--green); font-size: 11px; font-weight: 800; }
-    .route-meta { margin-top: 5px; color: var(--muted); font-size: 10px; }
-    .route-note { margin: 5px 0 0; color: var(--muted); font-size: 10px; line-height: 1.4; }
-    .open-state { color: #34734e; font-weight: 750; }
-    .empty { color: var(--muted); font-size: 13px; padding: 16px 0; }
-    .select-hint { display: none; color: var(--muted); padding: 30px 0; font-size: 13px; }
-    .site-source { display: inline-block; margin-top: 8px; color: var(--green); font-size: 11px; font-weight: 700; }
-    .access-note { margin: 12px 0 0; padding: 10px; background: #f3f5f0; border-radius: 8px; color: #4f5c54; font-size: 11px; line-height: 1.5; }
-    .route-photo { display: block; width: 100%; height: 66px; object-fit: cover; }
-    .contribute { margin-top: 18px; padding: 18px 20px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
-    .contribute h2 { margin: 0 0 5px; font-size: 17px; }
-    .contribute > p { margin: 0 0 14px; color: var(--muted); font-size: 12px; line-height: 1.5; }
-    .contribute-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
-    .field { display: grid; gap: 5px; }
-    .field.full { grid-column: 1 / -1; }
-    .field label { color: #4d5a52; font-size: 11px; font-weight: 750; }
-    .field input, .field select, .field textarea {
-      width: 100%; min-height: 38px; border: 1px solid #dcded7; border-radius: 8px;
-      padding: 9px 10px; background: white; color: var(--ink); font: inherit; font-size: 12px;
-    }
-    .field textarea { min-height: 72px; resize: vertical; }
-    .rights { display: flex; gap: 8px; align-items: start; color: var(--muted); font-size: 11px; line-height: 1.45; }
-    .rights input { margin-top: 2px; }
-    .submit-row { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-    .submit-button { cursor: pointer; border: 0; border-radius: 8px; padding: 10px 15px; color: white; background: var(--green); font-size: 12px; font-weight: 800; }
-    .submit-button:hover { background: #173c30; }
-    .form-status { color: var(--muted); font-size: 11px; }
-    .honeypot { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
-    .leaflet-popup-content-wrapper { border-radius: 10px; }
-    .popup-title { font-weight: 800; font-size: 13px; }
-    .popup-type { margin-top: 3px; color: #68746d; font-size: 11px; }
-    .leaflet-container { font-family: inherit; }
-    @media (max-width: 900px) {
-      main { padding: 28px 4% 36px; }
-      .layout { grid-template-columns: 1fr; }
-      #map { height: 420px; }
-    }
-    @media (max-width: 560px) {
-      .topbar { height: 62px; padding: 0 4%; }
-      main { padding-top: 24px; }
-      .intro { display: block; }
-      .count { display: block; margin-top: 14px; }
-      .map-head { align-items: start; flex-direction: column; }
-      #map { height: 360px; }
-      .map-foot { align-items: start; flex-direction: column; }
-        .filter-group { width: 100%; }
-        .filter-group .filter { flex: 1; }
-      .detail-card { padding: 17px; }
-        .contribute { padding: 16px; }
-        .contribute-form { grid-template-columns: 1fr; }
-        .field.full, .submit-row { grid-column: auto; }
-    }
+    :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#1d2925;background:#f4f6f2;font-synthesis:none;text-rendering:optimizeLegibility;--ink:#1d2925;--muted:#66736c;--paper:#f4f6f2;--card:#fffefa;--green:#214f40;--green-light:#e7f0e9;--orange:#e8854d;--line:#e4e8e1;--blue:#5965a8}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper)}button,input,select,textarea{font:inherit}button{cursor:pointer}.topbar{height:72px;padding:0 max(5%,calc((100% - 1320px)/2));display:flex;align-items:center;justify-content:space-between;background:var(--card);border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:11px;color:var(--ink);font-weight:850;font-size:19px;letter-spacing:-.04em;text-decoration:none}.brand-mark{width:36px;height:36px;display:grid;place-items:center;border-radius:12px;background:var(--green);color:white}.brand-mark svg{width:23px;height:23px}.top-links{display:flex;gap:20px}.top-links a{color:var(--green);font-size:13px;font-weight:750;text-decoration:none}.top-links a:hover{text-decoration:underline}main{max-width:1320px;margin:0 auto;padding:34px 28px 56px}.intro{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:22px}.eyebrow{color:var(--green);font-size:11px;font-weight:850;letter-spacing:.14em;text-transform:uppercase}.intro h1{margin:8px 0;font-size:clamp(30px,4vw,46px);letter-spacing:-.055em;line-height:1}.intro p{max-width:650px;margin:0;color:var(--muted);font-size:14px;line-height:1.55}.count{flex:none;color:var(--muted);font-size:13px}.count strong{color:var(--ink);font-size:22px;margin-right:5px}.notice{margin:0 0 16px;padding:11px 14px;border:1px solid #e8d2b5;border-radius:11px;background:#fff8ed;color:#74532e;font-size:12px;line-height:1.55}.filters{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px;padding:13px 15px;background:var(--card);border:1px solid var(--line);border-radius:14px}.filter-group{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.filter-label{margin-right:4px;color:var(--muted);font-size:11px;font-weight:800}.filter{padding:8px 13px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--muted);font-size:11px;font-weight:750}.filter:hover{border-color:#9aada2;color:var(--green)}.filter[aria-pressed="true"]{border-color:var(--green);background:var(--green);color:white}.explorer{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(320px,.75fr);gap:16px;align-items:stretch}.panel{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}.panel-heading{padding:17px 19px 13px;display:flex;align-items:center;justify-content:space-between;gap:12px}.panel-heading h2{margin:0;font-size:16px;letter-spacing:-.02em}.panel-heading span{color:var(--muted);font-size:11px}.map-wrap{padding:0 12px}.map-svg{display:block;width:100%;height:auto;min-height:320px;border-radius:12px;background:#e4efee}.water-label{fill:#78918d;font-size:11px;font-weight:700;letter-spacing:.14em}.land{fill:#e9eddf;stroke:#bdcbbf;stroke-width:3}.land-edge{fill:none;stroke:#c8d2c8;stroke-width:1.5}.road{fill:none;stroke:#d2c9b0;stroke-width:4;stroke-linecap:round;stroke-dasharray:1 0}.road-minor{fill:none;stroke:#d8d2c0;stroke-width:2;stroke-linecap:round;stroke-dasharray:5 6}.map-town{fill:#77827a;font-size:11px;font-weight:700}.map-caption{padding:10px 18px 14px;color:var(--muted);font-size:11px;line-height:1.45}.legend{display:flex;gap:14px;flex-wrap:wrap;padding:0 18px 15px}.legend span{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:10px}.legend-dot{width:9px;height:9px;border-radius:50%;background:var(--green)}.legend-dot.bloc{background:var(--orange)}.legend-dot.indoor{background:var(--blue)}.marker-ring{fill:#fffefa;stroke:#fffefa;stroke-width:2}.marker-pin{fill:var(--green);stroke:#fffefa;stroke-width:2}.site-marker.bloc .marker-pin{fill:var(--orange)}.site-marker.indoor .marker-pin{fill:var(--blue)}.site-marker{cursor:pointer;outline:none}.site-marker:hover .marker-ring,.site-marker:focus .marker-ring,.site-marker.selected .marker-ring{stroke:#1d2925;stroke-width:3}.marker-number{fill:white;font-size:9px;font-weight:900;text-anchor:middle;pointer-events:none}.site-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 13px 14px}.site-item{display:flex;align-items:center;gap:9px;min-width:0;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;text-align:left;color:var(--ink)}.site-item:hover,.site-item.selected{border-color:#94aa9c;background:#f6faf6}.site-dot{width:9px;height:9px;flex:none;border-radius:50%;background:var(--green)}.site-dot.bloc{background:var(--orange)}.site-dot.indoor{background:var(--blue)}.site-item-copy{min-width:0}.site-item strong,.site-item small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.site-item strong{font-size:11px}.site-item small{margin-top:3px;color:var(--muted);font-size:10px}.detail-card{padding:20px}.detail-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.detail-head h2{margin:0;font-size:22px;letter-spacing:-.035em}.detail-head p{margin:6px 0 0;color:var(--muted);font-size:12px;line-height:1.4}.type-badge{flex:none;padding:6px 9px;border-radius:999px;background:var(--green-light);color:var(--green);font-size:10px;font-weight:850}.type-badge.bloc{background:#fff0e6;color:#a64c1d}.type-badge.indoor{background:#eef0ff;color:#4a5398}.site-description{margin:16px 0;color:#55615a;font-size:13px;line-height:1.55}.section-title{display:flex;justify-content:space-between;align-items:center;margin:17px 0 9px}.section-title h3{margin:0;font-size:13px}.section-title span{color:var(--muted);font-size:11px}.routes{display:grid;gap:8px}.route{display:grid;grid-template-columns:82px minmax(0,1fr);min-height:78px;overflow:hidden;border:1px solid var(--line);border-radius:10px;background:white}.route-sketch{display:grid;place-items:center;background:#edf0e9}.route-sketch svg{width:72px;height:62px}.route-photo{display:block;width:100%;height:78px;object-fit:cover}.route-info{display:flex;flex-direction:column;justify-content:center;padding:9px 10px}.route-title{display:flex;justify-content:space-between;align-items:center;gap:8px}.route-title strong{font-size:12px}.grade{color:var(--green);font-size:11px;font-weight:850}.route-meta{margin-top:5px;color:var(--muted);font-size:10px}.route-note{margin:5px 0 0;color:var(--muted);font-size:10px;line-height:1.4}.open-state{color:#34734e;font-weight:800}.empty{margin:0;padding:15px 0;color:var(--muted);font-size:13px;line-height:1.5}.access-note{margin:12px 0 0;padding:10px;border-radius:8px;background:#f3f5f0;color:#4f5c54;font-size:11px;line-height:1.5}.site-source{display:inline-block;margin-top:10px;color:var(--green);font-size:11px;font-weight:800}.contribute{margin-top:16px;padding:20px;background:var(--card);border:1px solid var(--line);border-radius:16px}.contribute h2{margin:0 0 5px;font-size:17px}.contribute>p{margin:0 0 14px;color:var(--muted);font-size:12px;line-height:1.5}.contribute-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.field{display:grid;gap:5px}.field.full{grid-column:1/-1}.field label{color:#4d5a52;font-size:11px;font-weight:800}.field input,.field select,.field textarea{width:100%;min-height:38px;padding:9px 10px;border:1px solid #dcded7;border-radius:8px;background:white;color:var(--ink);font-size:12px}.field textarea{min-height:70px;resize:vertical}.rights{display:flex;align-items:flex-start;gap:8px;color:var(--muted);font-size:11px;line-height:1.45}.rights input{margin-top:2px}.submit-row{grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap}.submit-button{padding:10px 15px;border:0;border-radius:8px;background:var(--green);color:white;font-size:12px;font-weight:850}.submit-button:hover{background:#173c30}.form-status{color:var(--muted);font-size:11px}.honeypot{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}.load-error{padding:20px;color:#8a352d;font-size:13px}.no-sites{grid-column:1/-1;padding:13px;color:var(--muted);font-size:12px}.footer{padding:17px 0 0;color:var(--muted);font-size:10px;text-align:center}
+    @media(max-width:900px){main{padding:28px 4% 42px}.explorer{grid-template-columns:1fr}.map-svg{min-height:0}.detail-card{min-height:240px}}
+    @media(max-width:560px){.topbar{height:62px;padding:0 4%}.top-links{gap:12px}.top-links a{font-size:11px}main{padding-top:23px}.intro{display:block}.count{margin-top:12px}.filters{align-items:flex-start}.filter-group{width:100%}.filter-group .filter{flex:1}.site-list{grid-template-columns:1fr}.contribute{padding:16px}.contribute-form{grid-template-columns:1fr}.field.full,.submit-row{grid-column:auto}.detail-card{padding:17px}}
   </style>
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="#" aria-label="Grimpe Cotentin, accueil">
-      <span class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none"><path d="M4 20 10.2 6l3.2 7 2.2-4L21 20M8 20h12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </span>
-      Grimpe <span style="color:var(--green)">Cotentin</span>
-    </a>
-    <div style="display:flex;gap:18px">
-      <a class="top-link" href="#carte">Explorer les sites&nbsp; ↗</a>
-      <a class="top-link" href="#proposer">Proposer un topo</a>
-    </div>
+    <a class="brand" href="#" aria-label="Grimpe Cotentin, accueil"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 20 10.2 6l3.2 7 2.2-4L21 20M8 20h12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Grimpe <span style="color:var(--green)">Cotentin</span></a>
+    <nav class="top-links" aria-label="Navigation principale"><a href="#carte">Explorer les sites ↗</a><a href="#proposer">Proposer un topo</a></nav>
   </header>
-
   <main>
-    <section class="intro">
-      <div>
-        <div class="eyebrow">Le Cotentin à portée de prise</div>
-        <h1>Trouvez votre prochain spot.</h1>
-        <p>Explorez les sites d’escalade du territoire, repérez les secteurs et consultez les voies ou blocs proposés par la communauté.</p>
-      </div>
-      <div class="count"><strong id="site-count">0</strong> sites affichés</div>
+    <section class="intro"><div><div class="eyebrow">Le Cotentin à portée de prise</div><h1>Trouvez votre prochain spot.</h1><p>Explorez les sites d’escalade, filtrez par pratique et consultez les topos disponibles.</p></div><div class="count"><strong id="site-count">0</strong> sites affichés</div></section>
+    <div class="notice"><strong>Repères schématiques.</strong> Les points ne remplacent pas une carte de terrain. Vérifiez le topo, l’accès et les conditions du site avant votre sortie.</div>
+    <section class="filters" aria-label="Filtres des sites">
+      <div class="filter-group" role="group" aria-label="Filtrer par environnement"><span class="filter-label">Lieu</span><button class="filter" type="button" data-environment="all" aria-pressed="true">Tous</button><button class="filter" type="button" data-environment="outdoor" aria-pressed="false">Extérieur</button><button class="filter" type="button" data-environment="indoor" aria-pressed="false">Intérieur</button></div>
+      <div class="filter-group" role="group" aria-label="Filtrer par discipline"><span class="filter-label">Pratique</span><button class="filter" type="button" data-discipline="all" aria-pressed="true">Toutes</button><button class="filter" type="button" data-discipline="voie" aria-pressed="false">Voie</button><button class="filter" type="button" data-discipline="bloc" aria-pressed="false">Bloc</button></div>
     </section>
-
-    <div class="notice"><strong>Données à vérifier avant une sortie.</strong> Les emplacements des sites extérieurs peuvent être approximatifs. Aucun tracé de voie ou de bloc n'est encore publié : consultez les topos de référence et vérifiez les conditions d'accès avant toute sortie. Les salles intérieures sont référencées d’après leurs sites officiels ; vérifiez toujours les horaires, accès et conditions directement auprès des structures.</div>
-
-    <section class="layout" id="carte" aria-label="Carte et détails des sites">
-      <div class="map-card">
-        <div class="map-head">
-          <h2>Sites autour de vous</h2>
-          <div class="filters">
-            <div class="filter-group" role="group" aria-label="Filtrer par environnement">
-              <span class="filter-label">Lieu</span>
-              <button class="filter" type="button" data-environment="all" aria-pressed="true">Tous</button>
-              <button class="filter" type="button" data-environment="outdoor" aria-pressed="false">Extérieur</button>
-              <button class="filter" type="button" data-environment="indoor" aria-pressed="false">Intérieur</button>
-            </div>
-            <div class="filter-group" role="group" aria-label="Filtrer par discipline">
-              <span class="filter-label">Pratique</span>
-              <button class="filter" type="button" data-discipline="all" aria-pressed="true">Toutes</button>
-              <button class="filter" type="button" data-discipline="voie" aria-pressed="false">Voie</button>
-              <button class="filter" type="button" data-discipline="bloc" aria-pressed="false">Bloc</button>
-            </div>
-          </div>
+    <section class="explorer" id="carte" aria-label="Carte schématique et détails des sites">
+      <div class="panel">
+        <div class="panel-heading"><h2>Sites du Cotentin</h2><span id="map-count">Chargement…</span></div>
+        <div class="map-wrap">
+          <svg class="map-svg" viewBox="0 0 760 470" role="group" aria-label="Carte schématique interactive du Cotentin">
+            <title>Carte schématique des sites d’escalade du Cotentin</title><desc>Silhouette indicative du Cotentin. Sélectionnez un repère pour afficher le site.</desc>
+            <text class="water-label" x="35" y="235" transform="rotate(-90 35 235)">LA MANCHE</text>
+            <text class="water-label" x="405" y="455">MER DE LA MANCHE</text>
+            <path class="land" d="M170 35 C260 18 372 27 475 48 C582 70 678 104 713 160 C744 209 706 260 667 301 C627 344 580 384 527 416 C472 449 402 449 341 429 C276 408 220 372 176 326 C135 283 102 235 98 184 C94 123 119 58 170 35 Z"/>
+            <path class="land-edge" d="M170 35 C260 18 372 27 475 48 C582 70 678 104 713 160 C744 209 706 260 667 301 C627 344 580 384 527 416 C472 449 402 449 341 429 C276 408 220 372 176 326 C135 283 102 235 98 184 C94 123 119 58 170 35 Z"/>
+            <path class="road" d="M150 225 C245 197 325 206 410 190 C510 170 570 172 676 188"/><path class="road-minor" d="M215 75 C254 150 280 245 340 333 M440 75 C412 164 422 262 466 389 M180 300 C302 284 470 305 625 292"/>
+            <text class="map-town" x="495" y="150">Cherbourg</text><text class="map-town" x="570" y="286">Bricquebec</text><text class="map-town" x="133" y="251">Flamanville</text><text class="map-town" x="255" y="82">La Hague</text>
+            <g id="map-markers"></g>
+          </svg>
         </div>
-        <div id="map" role="region" aria-label="Carte interactive des sites d'escalade dans le Cotentin"></div>
-        <div class="map-foot">
-          <div class="legend"><span><i class="dot"></i> Extérieur · voie</span><span><i class="dot boulder"></i> Extérieur · bloc</span><span><i class="dot" style="background:#5965a8"></i> Salle intérieure</span></div>
-          <span>Carte © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a></span>
-        </div>
+        <p class="map-caption">Position indicative calculée à partir des coordonnées des fiches ; la silhouette et les routes sont illustratives, pas un fond cartographique.</p>
+        <div class="legend" aria-label="Légende"><span><i class="legend-dot"></i> Voie extérieure</span><span><i class="legend-dot bloc"></i> Bloc</span><span><i class="legend-dot indoor"></i> Salle</span></div>
+        <div class="site-list" id="site-list" aria-label="Liste des sites"></div>
       </div>
-
-      <aside class="detail-card" aria-live="polite">
-        <div id="site-details"></div>
-      </aside>
+      <aside class="panel detail-card" aria-live="polite"><div id="site-details"><p class="empty">Chargement des sites…</p></div></aside>
     </section>
-
     <section class="contribute" id="proposer" aria-labelledby="contribute-title">
-      <h2 id="contribute-title">Proposer un nouveau topo</h2>
-      <p>La proposition est envoyée à l’association pour vérification. Elle ne sera visible sur la carte qu’après validation.</p>
+      <h2 id="contribute-title">Proposer un nouveau topo</h2><p>La proposition est envoyée à l’association pour vérification et ne sera publiée qu’après validation.</p>
       <form class="contribute-form" id="topo-form">
-        <div class="field full">
-          <label for="topo-site">Site ou salle</label>
-          <select id="topo-site" name="siteId" required></select>
-        </div>
-        <div class="field">
-          <label for="topo-name">Nom du bloc ou de la voie</label>
-          <input id="topo-name" name="name" maxlength="100" required>
-        </div>
-        <div class="field">
-          <label for="topo-grade">Cotation proposée</label>
-          <input id="topo-grade" name="grade" maxlength="20" placeholder="Ex. 6a ou V3" required>
-        </div>
-        <div class="field">
-          <label for="topo-length">Longueur ou nombre de mouvements</label>
-          <input id="topo-length" name="length" maxlength="40" placeholder="Ex. 18 m ou 6 mouvements">
-        </div>
-        <div class="field">
-          <label for="topo-status">État actuel</label>
-          <select id="topo-status" name="status" required>
-            <option value="Ouverte">Ouverte</option>
-            <option value="Fermée">Fermée</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="topo-image">Lien vers l’image du tracé (facultatif, HTTPS)</label>
-          <input id="topo-image" name="traceUrl" type="url" maxlength="2000" placeholder="https://…">
-        </div>
-        <div class="field full">
-          <label for="topo-notes">Informations complémentaires</label>
-          <textarea id="topo-notes" name="notes" maxlength="1000" placeholder="Secteur, repère, date d’ouverture…"></textarea>
-        </div>
-        <div class="honeypot" aria-hidden="true">
-          <label for="website">Ne pas remplir</label>
-          <input id="website" name="website" tabindex="-1" autocomplete="off">
-        </div>
-        <label class="rights field full">
-          <input type="checkbox" name="rightsConfirmed" value="yes" required>
-          <span>Je confirme être autorisé à partager les informations et l’image du tracé proposées.</span>
-        </label>
-        <div class="submit-row">
-          <button class="submit-button" type="submit">Envoyer pour validation</button>
-          <span class="form-status" id="form-status" role="status" aria-live="polite"></span>
-        </div>
+        <div class="field full"><label for="topo-site">Site ou salle</label><select id="topo-site" name="siteId" required></select></div>
+        <div class="field"><label for="topo-name">Nom du bloc ou de la voie</label><input id="topo-name" name="name" maxlength="100" required></div>
+        <div class="field"><label for="topo-grade">Cotation proposée</label><input id="topo-grade" name="grade" maxlength="20" placeholder="Ex. 6a ou V3" required></div>
+        <div class="field"><label for="topo-length">Longueur ou nombre de mouvements</label><input id="topo-length" name="length" maxlength="40" placeholder="Facultatif"></div>
+        <div class="field"><label for="topo-status">État</label><select id="topo-status" name="status" required><option value="Ouverte">Ouverte</option><option value="Fermée">Fermée</option></select></div>
+        <div class="field full"><label for="topo-image">Lien HTTPS vers une image du tracé</label><input id="topo-image" name="traceUrl" type="url" maxlength="2000" placeholder="https://…"></div>
+        <div class="field full"><label for="topo-notes">Informations complémentaires</label><textarea id="topo-notes" name="notes" maxlength="1000" placeholder="Accès, conditions, remarques…"></textarea></div>
+        <div class="honeypot" aria-hidden="true"><label for="website">Ne pas remplir</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+        <label class="rights field full"><input type="checkbox" name="rightsConfirmed" value="yes" required><span>Je confirme être autorisé à partager les informations et l’image du tracé proposées.</span></label>
+        <div class="submit-row"><button class="submit-button" type="submit">Envoyer pour validation</button><span class="form-status" id="form-status" role="status" aria-live="polite"></span></div>
       </form>
     </section>
+    <footer class="footer">Prototype sans bibliothèque externe · carte schématique non destinée à la navigation sur le terrain.</footer>
   </main>
-
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    const markers = new Map();
+    const markers = document.getElementById("map-markers");
+    const details = document.getElementById("site-details");
+    const siteList = document.getElementById("site-list");
     let sites = [];
     let activeSiteId = null;
     let environmentFilter = "all";
     let disciplineFilter = "all";
-    let map;
 
-    const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, character => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-    })[character]);
-
-    function markerColor(site) {
-      if (site.environment === "indoor") return "#5965a8";
-      return site.discipline === "bloc" ? "#e8854d" : "#214f40";
-    }
-
-    function iconFor(site, selected = false) {
-      const size = selected ? 22 : 18;
-      return L.divIcon({
-        className: "",
-        html: `<span style="display:block;width:${size}px;height:${size}px;border:3px solid white;border-radius:50%;background:${markerColor(site)};box-shadow:0 2px 8px #18372e66"></span>`,
-        iconSize: [size, size],
-        iconAnchor: [size / 2, size / 2]
-      });
-    }
-
-    function routeSvg(line) {
-      const trace = line || "M20 60 L29 46 L38 49 L47 31 L57 35 L69 14";
-      return `<svg viewBox="0 0 86 72" role="img" aria-label="Schéma illustratif du tracé"><path d="M8 63 77 63M15 62 22 53 30 55 38 41 46 45 52 30 60 34 68 18 73 13" fill="none" stroke="#a9b5aa" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="${trace}" fill="none" stroke="#e56e37" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="60" r="3" fill="#214f40"/><path d="M68 14h5v5" fill="none" stroke="#214f40" stroke-width="1.5"/></svg>`;
-    }
+    const escapeHtml = value => String(value == null ? "" : value).replace(/[&<>"']/g, character => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[character]);
+    const disciplinesFor = site => Array.isArray(site.disciplines) ? site.disciplines : [site.discipline || "voie"];
+    const disciplineLabel = site => disciplinesFor(site).map(value => value === "bloc" ? "Bloc" : "Voie").join(" · ");
+    const environmentLabel = site => site.environment === "indoor" ? "Salle intérieure" : "Site extérieur";
+    const markerKind = site => site.environment === "indoor" ? "indoor" : disciplinesFor(site).includes("bloc") ? "bloc" : "route";
 
     function matchesFilters(site) {
-      const matchesEnvironment = environmentFilter === "all" || site.environment === environmentFilter;
-      const disciplines = Array.isArray(site.disciplines) ? site.disciplines : [site.discipline];
-      const matchesDiscipline = disciplineFilter === "all" || disciplines.includes(disciplineFilter);
-      return matchesEnvironment && matchesDiscipline;
+      return (environmentFilter === "all" || site.environment === environmentFilter) &&
+        (disciplineFilter === "all" || disciplinesFor(site).includes(disciplineFilter));
+    }
+
+    function projectCoordinates(site) {
+      if (!Array.isArray(site.coordinates) || site.coordinates.length < 2) return null;
+      const lat = Number(site.coordinates[0]);
+      const lon = Number(site.coordinates[1]);
+      if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+      const x = 48 + ((lon - (-1.93)) / 0.48) * 665;
+      const y = 28 + ((49.72 - lat) / 0.36) * 410;
+      return {x:Math.max(28,Math.min(732,x)),y:Math.max(28,Math.min(442,y))};
+    }
+
+    function routeSketch() {
+      return '<svg viewBox="0 0 86 72" role="img" aria-label="Illustration de tracé"><path d="M8 63h69M15 62l8-10 8 3 8-15 8 4 7-16 8 4 8-18 5-5" fill="none" stroke="#a9b5aa" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 60l9-10 8 3 8-15 8 4 7-16 8 4 7-16" fill="none" stroke="#e56e37" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="60" r="3" fill="#214f40"/></svg>';
     }
 
     function renderDetails(site) {
-      const details = document.getElementById("site-details");
       if (!site) {
-        details.innerHTML = '<div class="select-hint" style="display:block">Aucun site ne correspond à ces filtres.</div>';
+        details.innerHTML = '<p class="empty">Aucun site ne correspond à ces filtres.</p>';
         return;
       }
-
-      const visibleRoutes = Array.isArray(site.routes) ? site.routes : [];
-      const environmentLabel = site.environment === "indoor" ? "Salle intérieure" : "Site extérieur";
-      const disciplineLabel = (site.disciplines || [site.discipline]).map(value => value === "bloc" ? "Bloc" : "Voie").join(" · ");
-      const sourceLink = site.sourceUrl
-        ? `<a class="site-source" href="${escapeHtml(site.sourceUrl)}" target="_blank" rel="noopener noreferrer">Source et informations pratiques ↗</a>`
-        : "";
-      const routesContent = visibleRoutes.length
-        ? visibleRoutes.map(route => {
-            const image = route.traceUrl
-              ? `<img class="route-photo" src="${escapeHtml(route.traceUrl)}" alt="Tracé de ${escapeHtml(route.name)}" loading="lazy" referrerpolicy="no-referrer">`
-              : routeSvg(route.line);
-            const length = route.length ? `${escapeHtml(route.length)} · ` : "";
-            const status = route.status || "À vérifier";
-            const note = route.notes ? `<p class="route-note">${escapeHtml(route.notes)}</p>` : "";
-            return `<article class="route">
-              <div class="route-sketch">${image}</div>
-              <div class="route-info">
-                <div class="route-title"><strong>${escapeHtml(route.name)}</strong><span class="grade">${escapeHtml(route.grade)}</span></div>
-                <div class="route-meta">${length}<span class="${status.toLowerCase().startsWith("ouvert") ? "open-state" : ""}">${escapeHtml(status)}</span></div>
-                ${note}
-              </div>
-            </article>`;
-          }).join("")
-        : '<p class="empty">Aucun topo publié pour le moment.</p>';
-
-      details.innerHTML = `
-        <div class="detail-top">
-          <div class="detail-head"><h2>${escapeHtml(site.name)}</h2><p>${escapeHtml(site.place)}</p></div>
-          <span class="type-badge ${site.environment === "indoor" ? "indoor" : ""}">${environmentLabel}</span>
-        </div>
-        <p class="site-description">${escapeHtml(site.description)}</p>
-        <div class="section-title"><h3>${disciplineLabel}</h3><span>${visibleRoutes.length} topo${visibleRoutes.length > 1 ? "s" : ""}</span></div>
-        <div class="routes">${routesContent}</div>
-        ${site.accessNote ? `<p class="access-note">${escapeHtml(site.accessNote)}</p>` : ""}
-        ${sourceLink}`;
+      const routes = Array.isArray(site.routes) ? site.routes : [];
+      const routeMarkup = routes.length ? routes.map(route => {
+        const image = route.traceUrl
+          ? '<img class="route-photo" src="' + escapeHtml(route.traceUrl) + '" alt="Tracé de ' + escapeHtml(route.name) + '" loading="lazy" referrerpolicy="no-referrer">'
+          : routeSketch();
+        const length = route.length ? escapeHtml(route.length) + ' · ' : '';
+        const status = route.status || 'À vérifier';
+        const note = route.notes ? '<p class="route-note">' + escapeHtml(route.notes) + '</p>' : '';
+        const openClass = String(status).toLowerCase().startsWith('ouvert') ? 'open-state' : '';
+        return '<article class="route"><div class="route-sketch">' + image + '</div><div class="route-info"><div class="route-title"><strong>' + escapeHtml(route.name) + '</strong><span class="grade">' + escapeHtml(route.grade) + '</span></div><div class="route-meta">' + length + '<span class="' + openClass + '">' + escapeHtml(status) + '</span></div>' + note + '</div></article>';
+      }).join('') : '<p class="empty">Aucun topo détaillé ajouté pour le moment.</p>';
+      const sourceLink = site.sourceUrl ? '<a class="site-source" href="' + escapeHtml(site.sourceUrl) + '" target="_blank" rel="noopener noreferrer">Source et informations pratiques ↗</a>' : '';
+      const badgeKind = markerKind(site) === 'indoor' ? 'indoor' : markerKind(site) === 'bloc' ? 'bloc' : '';
+      details.innerHTML = '<div class="detail-top"><div class="detail-head"><h2>' + escapeHtml(site.name) + '</h2><p>' + escapeHtml(site.place) + '</p></div><span class="type-badge ' + badgeKind + '">' + environmentLabel(site) + '</span></div>' +
+        '<p class="site-description">' + escapeHtml(site.description) + '</p><div class="section-title"><h3>' + disciplineLabel(site) + '</h3><span>' + routes.length + ' topo' + (routes.length > 1 ? 's' : '') + '</span></div><div class="routes">' + routeMarkup + '</div>' +
+        (site.accessNote ? '<p class="access-note">' + escapeHtml(site.accessNote) + '</p>' : '') + sourceLink;
     }
 
     function selectSite(site) {
       activeSiteId = site.id;
       renderDetails(site);
-      sites.forEach(item => {
-        const marker = markers.get(item.id);
-        if (marker) marker.setIcon(iconFor(item, item.id === activeSiteId));
+      document.querySelectorAll('[data-site-id]').forEach(item => item.classList.toggle('selected', item.dataset.siteId === activeSiteId));
+    }
+
+    function renderMap(visibleSites) {
+      markers.innerHTML = visibleSites.map((site,index) => {
+        const point = projectCoordinates(site);
+        if (!point) return '';
+        const label = escapeHtml(site.name + ', ' + environmentLabel(site) + ', ' + disciplineLabel(site));
+        return '<g class="site-marker ' + markerKind(site) + (site.id === activeSiteId ? ' selected' : '') + '" data-site-id="' + escapeHtml(site.id) + '" transform="translate(' + point.x.toFixed(1) + ' ' + point.y.toFixed(1) + ')" role="button" tabindex="0" aria-label="' + label + '"><title>' + label + '</title><circle class="marker-ring" r="15"/><circle class="marker-pin" r="11"/><text class="marker-number" y="3">' + (index + 1) + '</text></g>';
+      }).join('');
+      markers.querySelectorAll('[data-site-id]').forEach(marker => {
+        const site = visibleSites.find(item => item.id === marker.dataset.siteId);
+        marker.addEventListener('click', () => selectSite(site));
+        marker.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); selectSite(site); } });
       });
     }
 
-    function renderMarkers() {
-      sites.forEach(site => {
-        const shouldShow = matchesFilters(site);
-        const marker = markers.get(site.id);
-        if (shouldShow && !marker) {
-          const created = L.marker(site.coordinates, { icon: iconFor(site, site.id === activeSiteId) })
-            .addTo(map)
-            .bindPopup(`<div class="popup-title">${escapeHtml(site.name)}</div><div class="popup-type">${site.environment === "indoor" ? "Salle intérieure" : "Site extérieur"} · ${escapeHtml(site.place)}</div>`);
-          created.on("click", () => selectSite(site));
-          markers.set(site.id, created);
-        } else if (!shouldShow && marker) {
-          map.removeLayer(marker);
-          markers.delete(site.id);
-        }
-      });
-
-      const visibleSites = sites.filter(matchesFilters);
-      document.getElementById("site-count").textContent = visibleSites.length;
-      const selected = visibleSites.find(site => site.id === activeSiteId);
-      if (selected) {
-        renderDetails(selected);
-      } else if (visibleSites.length) {
-        selectSite(visibleSites[0]);
-      } else {
-        activeSiteId = null;
-        renderDetails(null);
+    function renderList(visibleSites) {
+      if (!visibleSites.length) {
+        siteList.innerHTML = '<p class="no-sites">Aucun site ne correspond à ces filtres.</p>';
+        return;
       }
+      siteList.innerHTML = visibleSites.map(site => '<button class="site-item' + (site.id === activeSiteId ? ' selected' : '') + '" type="button" data-site-id="' + escapeHtml(site.id) + '"><i class="site-dot ' + markerKind(site) + '"></i><span class="site-item-copy"><strong>' + escapeHtml(site.name) + '</strong><small>' + escapeHtml(site.place) + ' · ' + disciplineLabel(site) + '</small></span></button>').join('');
+      siteList.querySelectorAll('[data-site-id]').forEach(button => {
+        const site = visibleSites.find(item => item.id === button.dataset.siteId);
+        button.addEventListener('click', () => selectSite(site));
+      });
     }
 
-    document.querySelectorAll("[data-environment]").forEach(button => {
-      button.addEventListener("click", () => {
-        environmentFilter = button.dataset.environment;
-        document.querySelectorAll("[data-environment]").forEach(item => item.setAttribute("aria-pressed", String(item === button)));
-        renderMarkers();
-      });
-    });
+    function renderSites() {
+      const visibleSites = sites.filter(matchesFilters);
+      document.getElementById('site-count').textContent = String(visibleSites.length);
+      document.getElementById('map-count').textContent = visibleSites.length + (visibleSites.length > 1 ? ' sites affichés' : ' site affiché');
+      if (!visibleSites.some(site => site.id === activeSiteId)) activeSiteId = visibleSites.length ? visibleSites[0].id : null;
+      renderMap(visibleSites);
+      renderList(visibleSites);
+      renderDetails(visibleSites.find(site => site.id === activeSiteId) || null);
+    }
 
-    document.querySelectorAll("[data-discipline]").forEach(button => {
-      button.addEventListener("click", () => {
-        disciplineFilter = button.dataset.discipline;
-        document.querySelectorAll("[data-discipline]").forEach(item => item.setAttribute("aria-pressed", String(item === button)));
-        renderMarkers();
-      });
-    });
+    document.querySelectorAll('[data-environment]').forEach(button => button.addEventListener('click', () => {
+      environmentFilter = button.dataset.environment;
+      document.querySelectorAll('[data-environment]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+      renderSites();
+    }));
+    document.querySelectorAll('[data-discipline]').forEach(button => button.addEventListener('click', () => {
+      disciplineFilter = button.dataset.discipline;
+      document.querySelectorAll('[data-discipline]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+      renderSites();
+    }));
 
     async function loadSites() {
-      const response = await fetch("topos.json", { cache: "no-store" });
-      if (!response.ok) throw new Error(`Chargement des sites impossible (${response.status}).`);
+      const response = await fetch('topos.json', {cache:'no-store'});
+      if (!response.ok) throw new Error('Chargement du catalogue impossible (' + response.status + ').');
       const data = await response.json();
-      if (!Array.isArray(data)) throw new Error("Le fichier topos.json doit contenir une liste de sites.");
+      if (!Array.isArray(data) || !data.length) throw new Error('Le catalogue topos.json est vide ou invalide.');
       sites = data;
-      if (!sites.length) throw new Error("Aucun site n'est configuré.");
-
-      const siteSelect = document.getElementById("topo-site");
+      const select = document.getElementById('topo-site');
+      select.innerHTML = '';
       sites.forEach(site => {
-        const option = document.createElement("option");
+        if (!site || !site.id || !site.name) return;
+        const option = document.createElement('option');
         option.value = site.id;
-        option.textContent = `${site.name} — ${site.place}`;
-        siteSelect.append(option);
+        option.textContent = site.name + ' — ' + (site.place || '');
+        select.append(option);
       });
-
-      map = L.map("map", { scrollWheelZoom: false }).setView([49.58, -1.65], 9);
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 19,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-      }).addTo(map);
       activeSiteId = sites[0].id;
-      renderMarkers();
+      renderSites();
     }
 
-    document.getElementById("topo-form").addEventListener("submit", async event => {
+    document.getElementById('topo-form').addEventListener('submit', async event => {
       event.preventDefault();
       const form = event.currentTarget;
-      const status = document.getElementById("form-status");
-      const fields = new FormData(form);
-      const payload = Object.fromEntries(fields.entries());
-      status.textContent = "Envoi de la proposition…";
-
+      const status = document.getElementById('form-status');
+      const payload = Object.fromEntries(new FormData(form).entries());
+      status.textContent = 'Envoi de la proposition…';
       try {
-        const response = await fetch("api.php?action=submit", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "Accept": "application/json" },
-          body: JSON.stringify(payload)
-        });
+        const response = await fetch('api.php?action=submit', {method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)});
         const responseBody = await response.text();
         let result;
-        try {
-          result = JSON.parse(responseBody);
-        } catch {
-          throw new Error("Le serveur PHP n’est pas disponible ou n’a pas renvoyé une réponse JSON.");
-        }
-        if (!response.ok) throw new Error(result.error || `Erreur serveur (${response.status}).`);
+        try { result = JSON.parse(responseBody); }
+        catch { throw new Error('Le serveur PHP n’est pas disponible ou n’a pas renvoyé une réponse JSON.'); }
+        if (!response.ok) throw new Error(result.error || 'Erreur serveur (' + response.status + ').');
         status.textContent = result.message;
         form.reset();
       } catch (error) {
-        status.textContent = error.message || "Impossible d'envoyer la proposition. Vérifiez que le site est hébergé avec PHP.";
+        status.textContent = error.message || 'Impossible d’envoyer la proposition. Vérifiez que le serveur PHP est lancé.';
       }
     });
 
     loadSites().catch(error => {
-      document.getElementById("site-details").innerHTML = `<p class="empty">${escapeHtml(error.message)}</p>`;
-      document.getElementById("form-status").textContent = "Le catalogue des sites n'a pas pu être chargé.";
+      document.getElementById('site-count').textContent = '0';
+      document.getElementById('map-count').textContent = 'Catalogue indisponible';
+      siteList.innerHTML = '<p class="load-error">' + escapeHtml(error.message) + ' Lancez le site depuis un serveur HTTP pour charger topos.json.</p>';
+      details.innerHTML = '<p class="load-error">' + escapeHtml(error.message) + '</p>';
+      document.getElementById('form-status').textContent = 'Le catalogue des sites n’a pas pu être chargé.';
     });
   </script>
 </body>
