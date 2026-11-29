@@ -5,19 +5,38 @@ Prototype associatif pour repérer les sites d'escalade du Cotentin, consulter l
 ## Fonctionnalités
 
 - Carte Leaflet avec filtres par environnement (extérieur/intérieur) et discipline (voie/bloc).
-- Sites extérieurs de démonstration et salles intérieures référencées dans [`topos.json`](./topos.json).
+- Catalogue des sites référencés dans [topos.json](./topos.json).
 - Formulaire public de proposition d'un topo, avec lien HTTPS facultatif vers son image.
 - File de modération : une proposition n'est pas publiée avant vérification par l'association.
 - Page d'administration PHP pour approuver ou refuser les propositions.
 - Les topos approuvés sont ajoutés au catalogue JSON, que la carte recharge.
 
-## Salles intérieures référencées
+## Sites référencés
 
-Les trois murs de Baquesne, Digosville et Flamanville sont listés par le [Club Alpin Français du Cotentin](https://cotentin.ffcam.fr/infos.html). Ils sont utilisés lors de créneaux associatifs et ne sont pas présentés comme des salles en accès libre.
+### Salles intérieures
 
-[The Roof Cherbourg](https://www.theroofcherbourg.com/) est à Martinvast. Ses horaires, tarifs et conditions d'accès peuvent changer : consultez directement la salle avant de vous déplacer.
+- **ARCADE Escalade**, salle de bloc à Sideville. L'adresse est référencée par la FFME ; les horaires et modalités d'accès sont à confirmer auprès du club. La salle n'est pas indiquée comme libre d'accès.
+- **The Roof Cherbourg**, à Martinvast. Salle commerciale ; vérifiez horaires, tarifs et conditions auprès de l'établissement.
+- **Murs de Baquesne, Digosville et Flamanville**, utilisés sur les créneaux associatifs du Club Alpin Français du Cotentin. Ce ne sont pas des salles en accès libre.
 
-Les emplacements et pratiques ont été relevés sur les pages officielles citées dans [`topos.json`](./topos.json). Vérifiez toujours les informations auprès des structures concernées.
+### Sites extérieurs
+
+- **Bloc :** Le Bois des Roches (Rocheville) et la Forêt de Sideville.
+- **Voie :** La Roche qui Pend et Landemer / Castel Vendon.
+
+Les sites extérieurs sont ajoutés sans voie ni bloc détaillé : les listes routes restent vides tant que les topos et tracés n'ont pas été fournis ou validés. Certains repères cartographiques (notamment le centre du Bois des Roches et La Juliennerie pour ARCADE) sont approximatifs et ne désignent pas nécessairement un accès ou un secteur de grimpe. Vérifiez le topo de référence, l'accès et les conditions du site avant toute sortie.
+
+## Sources et données
+
+- [ARCADE Escalade — fiche club FFME](https://www.ffme.fr/club/4232/) et [salle de bloc de Sideville — fiche SAE FFME](https://www.ffme.fr/sae-fiche/4363/).
+- [Club Alpin Français du Cotentin — lieux et horaires](https://cotentin.ffcam.fr/infos.html) : repères de la Roche qui Pend et du Castel Vendon (Landemer), ainsi que murs intérieurs.
+- [The Roof Cherbourg](https://www.theroofcherbourg.com/).
+- [Caffmeux — Rocheville](https://sites.google.com/view/caffmeux/escalade-en-normandie/rocheville) et [topo de Sideville](https://escalade-normandie.com/wp-content/uploads/2018/07/topo-sideville-v2.pdf).
+- [Camptocamp — Sideville](https://www.camptocamp.org/waypoints/109498) : repère du site de bloc, sous licence [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+- [Tourisme en Cotentin — La Roche qui Pend](https://www.encotentin.fr/loisirs/falaise-de-la-fauconniere-et-la-roche-qui-pend/).
+- [OpenStreetMap — attribution](https://www.openstreetmap.org/copyright).
+
+Les informations d'accès, d'ouverture et d'équipement peuvent évoluer. Avant publication, vérifiez les données auprès des associations ou gestionnaires et assurez-vous d'avoir le droit de diffuser les images, noms et cotations.
 
 ## Démarrer en local
 
@@ -28,27 +47,27 @@ Depuis la racine du projet :
 ```bash
 mkdir -p "$HOME/topo-data"
 export TOPO_STORAGE_DIR="$HOME/topo-data"
-export TOPO_ADMIN_PASSWORD='remplacer-par-un-secret-long-et-unique'
+export TOPO_ADMIN_PASSWORD="remplacer-par-un-secret-long-et-unique"
 php -S 127.0.0.1:8000
 ```
 
 - Site : [http://127.0.0.1:8000](http://127.0.0.1:8000)
 - Modération : [http://127.0.0.1:8000/admin.php](http://127.0.0.1:8000/admin.php)
 
-Le mot de passe doit comporter au moins 16 caractères. Ne le mettez jamais dans le dépôt. Le dossier `TOPO_STORAGE_DIR` doit exister, être accessible en écriture par PHP et rester **hors du dossier public du site** ; il contient les propositions en attente.
+Le mot de passe doit comporter au moins 16 caractères. Ne le mettez jamais dans le dépôt. Le dossier TOPO_STORAGE_DIR doit exister, être accessible en écriture par PHP et rester **hors du dossier public du site** ; il contient les propositions en attente.
 
 ## Hébergement
 
-GitHub Pages ne peut pas exécuter PHP. Pour utiliser le formulaire et l'administration, déployez le projet sur un hébergement compatible PHP 8.1+ et HTTPS, configurez les variables d'environnement `TOPO_STORAGE_DIR` et `TOPO_ADMIN_PASSWORD`, et donnez au serveur le droit d'écrire dans `topos.json`.
+GitHub Pages ne peut pas exécuter PHP. Pour utiliser le formulaire et l'administration, déployez le projet sur un hébergement compatible PHP 8.1+ et HTTPS, configurez les variables d'environnement TOPO_STORAGE_DIR et TOPO_ADMIN_PASSWORD, et donnez au serveur le droit d'écrire dans topos.json.
 
-L'approbation met à jour `topos.json` sur le serveur afin que la carte affiche le topo. Cette modification n'est pas automatiquement renvoyée vers GitHub : prévoyez une synchronisation/déploiement adapté avant une mise en production.
+L'approbation met à jour topos.json sur le serveur afin que la carte affiche le topo. Cette modification n'est pas automatiquement renvoyée vers GitHub : prévoyez une synchronisation/déploiement adapté avant une mise en production.
 
 ## Modération et sécurité
 
 1. Le visiteur choisit un site, décrit la voie ou le bloc, ajoute une cotation, un état et éventuellement un lien d'image HTTPS.
-2. `api.php` valide les champs et enregistre la suggestion dans `TOPO_STORAGE_DIR/pending-topos.json`, hors du dossier public.
-3. Un bénévole se connecte sur `admin.php`, vérifie l'existence du topo, l'accès au site, l'état d'ouverture et les droits sur l'image, puis approuve ou refuse.
-4. Une approbation ajoute le topo à `topos.json`, utilisé par la carte.
+2. api.php valide les champs et enregistre la suggestion dans TOPO_STORAGE_DIR/pending-topos.json, hors du dossier public.
+3. Un bénévole se connecte sur admin.php, vérifie l'existence du topo, l'accès au site, l'état d'ouverture et les droits sur l'image, puis approuve ou refuse.
+4. Une approbation ajoute le topo à topos.json, utilisé par la carte.
 
 Le panneau d'administration utilise une session protégée, un jeton CSRF, une limite de tentatives par session et un mot de passe configuré côté serveur. En production, ajoutez aussi une limitation de débit au niveau de l'hébergeur ou du reverse proxy. Utilisez HTTPS et n'exposez jamais le dossier de stockage.
 
@@ -63,11 +82,3 @@ Le panneau d'administration utilise une session protégée, un jeton CSRF, une l
 ├── storage.php  # Stockage JSON verrouillé et configuration
 └── README.md
 ```
-
-## Sources et données
-
-- [The Roof Cherbourg](https://www.theroofcherbourg.com/)
-- [Club Alpin Français du Cotentin — lieux et horaires](https://cotentin.ffcam.fr/infos.html)
-- [OpenStreetMap — attribution](https://www.openstreetmap.org/copyright)
-
-Les quatre sites extérieurs et leurs itinéraires de démonstration dans le catalogue sont fictifs : ne les utilisez pas pour préparer une sortie. Les salles intérieures sont des structures réelles, mais les informations pratiques doivent être confirmées sur leurs sites respectifs. Avant toute publication, vérifiez l'autorisation de diffuser les images, noms, cotations et accès.
