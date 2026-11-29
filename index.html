@@ -51,7 +51,9 @@
     .map-card, .detail-card { min-width: 0; background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
     .map-head { padding: 18px 20px 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
     .map-head h2, .detail-head h2 { margin: 0; font-size: 16px; letter-spacing: -.02em; }
-    .filters { display: flex; gap: 6px; }
+    .filters { display: flex; gap: 6px; flex-wrap: wrap; }
+    .filter-group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .filter-label { color: var(--muted); font-size: 10px; font-weight: 750; margin-right: 2px; }
     .filter {
       cursor: pointer; border: 1px solid var(--line); border-radius: 999px; padding: 7px 12px;
       color: var(--muted); background: transparent; font-size: 11px; font-weight: 750;
@@ -74,6 +76,7 @@
     .detail-head p { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
     .type-badge { border-radius: 999px; padding: 6px 9px; white-space: nowrap; background: var(--green-light); color: var(--green); font-size: 10px; font-weight: 800; }
     .type-badge.boulder { background: #fff0e6; color: #a64c1d; }
+    .type-badge.indoor { background: #eef0ff; color: #4a5398; }
     .site-description { margin: 17px 0; font-size: 13px; line-height: 1.55; color: #55615a; }
     .section-title { display: flex; justify-content: space-between; align-items: center; margin: 18px 0 9px; }
     .section-title h3 { margin: 0; font-size: 13px; }
@@ -90,9 +93,32 @@
     .route-title strong { font-size: 12px; }
     .grade { color: var(--green); font-size: 11px; font-weight: 800; }
     .route-meta { margin-top: 5px; color: var(--muted); font-size: 10px; }
+    .route-note { margin: 5px 0 0; color: var(--muted); font-size: 10px; line-height: 1.4; }
     .open-state { color: #34734e; font-weight: 750; }
     .empty { color: var(--muted); font-size: 13px; padding: 16px 0; }
     .select-hint { display: none; color: var(--muted); padding: 30px 0; font-size: 13px; }
+    .site-source { display: inline-block; margin-top: 8px; color: var(--green); font-size: 11px; font-weight: 700; }
+    .access-note { margin: 12px 0 0; padding: 10px; background: #f3f5f0; border-radius: 8px; color: #4f5c54; font-size: 11px; line-height: 1.5; }
+    .route-photo { display: block; width: 100%; height: 66px; object-fit: cover; }
+    .contribute { margin-top: 18px; padding: 18px 20px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+    .contribute h2 { margin: 0 0 5px; font-size: 17px; }
+    .contribute > p { margin: 0 0 14px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .contribute-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+    .field { display: grid; gap: 5px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { color: #4d5a52; font-size: 11px; font-weight: 750; }
+    .field input, .field select, .field textarea {
+      width: 100%; min-height: 38px; border: 1px solid #dcded7; border-radius: 8px;
+      padding: 9px 10px; background: white; color: var(--ink); font: inherit; font-size: 12px;
+    }
+    .field textarea { min-height: 72px; resize: vertical; }
+    .rights { display: flex; gap: 8px; align-items: start; color: var(--muted); font-size: 11px; line-height: 1.45; }
+    .rights input { margin-top: 2px; }
+    .submit-row { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .submit-button { cursor: pointer; border: 0; border-radius: 8px; padding: 10px 15px; color: white; background: var(--green); font-size: 12px; font-weight: 800; }
+    .submit-button:hover { background: #173c30; }
+    .form-status { color: var(--muted); font-size: 11px; }
+    .honeypot { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
     .leaflet-popup-content-wrapper { border-radius: 10px; }
     .popup-title { font-weight: 800; font-size: 13px; }
     .popup-type { margin-top: 3px; color: #68746d; font-size: 11px; }
@@ -110,9 +136,12 @@
       .map-head { align-items: start; flex-direction: column; }
       #map { height: 360px; }
       .map-foot { align-items: start; flex-direction: column; }
-      .filters { width: 100%; }
-      .filter { flex: 1; }
+        .filter-group { width: 100%; }
+        .filter-group .filter { flex: 1; }
       .detail-card { padding: 17px; }
+        .contribute { padding: 16px; }
+        .contribute-form { grid-template-columns: 1fr; }
+        .field.full, .submit-row { grid-column: auto; }
     }
   </style>
 </head>
@@ -124,7 +153,10 @@
       </span>
       Grimpe <span style="color:var(--green)">Cotentin</span>
     </a>
-    <a class="top-link" href="#carte">Explorer les sites&nbsp; ↗</a>
+    <div style="display:flex;gap:18px">
+      <a class="top-link" href="#carte">Explorer les sites&nbsp; ↗</a>
+      <a class="top-link" href="#proposer">Proposer un topo</a>
+    </div>
   </header>
 
   <main>
@@ -137,21 +169,30 @@
       <div class="count"><strong id="site-count">0</strong> sites affichés</div>
     </section>
 
-    <div class="notice"><strong>Prototype — données de démonstration.</strong> Les sites, coordonnées, voies et cotations ci-dessous sont fictifs et ne décrivent pas des ouvertures réelles. À remplacer par des informations vérifiées avec l’association.</div>
+    <div class="notice"><strong>Données à vérifier avant une sortie.</strong> Les sites extérieurs et tracés marqués « démo » sont fictifs. Les salles intérieures sont référencées d’après leurs sites officiels ; vérifiez toujours les horaires, accès et conditions directement auprès des structures.</div>
 
     <section class="layout" id="carte" aria-label="Carte et détails des sites">
       <div class="map-card">
         <div class="map-head">
           <h2>Sites autour de vous</h2>
-          <div class="filters" role="group" aria-label="Filtrer par type de site">
-            <button class="filter" type="button" data-filter="all" aria-pressed="true">Tous</button>
-            <button class="filter" type="button" data-filter="voie" aria-pressed="false">Voie</button>
-            <button class="filter" type="button" data-filter="bloc" aria-pressed="false">Bloc</button>
+          <div class="filters">
+            <div class="filter-group" role="group" aria-label="Filtrer par environnement">
+              <span class="filter-label">Lieu</span>
+              <button class="filter" type="button" data-environment="all" aria-pressed="true">Tous</button>
+              <button class="filter" type="button" data-environment="outdoor" aria-pressed="false">Extérieur</button>
+              <button class="filter" type="button" data-environment="indoor" aria-pressed="false">Intérieur</button>
+            </div>
+            <div class="filter-group" role="group" aria-label="Filtrer par discipline">
+              <span class="filter-label">Pratique</span>
+              <button class="filter" type="button" data-discipline="all" aria-pressed="true">Toutes</button>
+              <button class="filter" type="button" data-discipline="voie" aria-pressed="false">Voie</button>
+              <button class="filter" type="button" data-discipline="bloc" aria-pressed="false">Bloc</button>
+            </div>
           </div>
         </div>
         <div id="map" role="region" aria-label="Carte interactive des sites d'escalade dans le Cotentin"></div>
         <div class="map-foot">
-          <div class="legend"><span><i class="dot"></i> Voie</span><span><i class="dot boulder"></i> Bloc</span></div>
+          <div class="legend"><span><i class="dot"></i> Extérieur · voie</span><span><i class="dot boulder"></i> Extérieur · bloc</span><span><i class="dot" style="background:#5965a8"></i> Salle intérieure</span></div>
           <span>Carte © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a></span>
         </div>
       </div>
@@ -160,90 +201,140 @@
         <div id="site-details"></div>
       </aside>
     </section>
+
+    <section class="contribute" id="proposer" aria-labelledby="contribute-title">
+      <h2 id="contribute-title">Proposer un nouveau topo</h2>
+      <p>La proposition est envoyée à l’association pour vérification. Elle ne sera visible sur la carte qu’après validation.</p>
+      <form class="contribute-form" id="topo-form">
+        <div class="field full">
+          <label for="topo-site">Site ou salle</label>
+          <select id="topo-site" name="siteId" required></select>
+        </div>
+        <div class="field">
+          <label for="topo-name">Nom du bloc ou de la voie</label>
+          <input id="topo-name" name="name" maxlength="100" required>
+        </div>
+        <div class="field">
+          <label for="topo-grade">Cotation proposée</label>
+          <input id="topo-grade" name="grade" maxlength="20" placeholder="Ex. 6a ou V3" required>
+        </div>
+        <div class="field">
+          <label for="topo-length">Longueur ou nombre de mouvements</label>
+          <input id="topo-length" name="length" maxlength="40" placeholder="Ex. 18 m ou 6 mouvements">
+        </div>
+        <div class="field">
+          <label for="topo-status">État actuel</label>
+          <select id="topo-status" name="status" required>
+            <option value="Ouverte">Ouverte</option>
+            <option value="Fermée">Fermée</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="topo-image">Lien vers l’image du tracé (facultatif, HTTPS)</label>
+          <input id="topo-image" name="traceUrl" type="url" maxlength="2000" placeholder="https://…">
+        </div>
+        <div class="field full">
+          <label for="topo-notes">Informations complémentaires</label>
+          <textarea id="topo-notes" name="notes" maxlength="1000" placeholder="Secteur, repère, date d’ouverture…"></textarea>
+        </div>
+        <div class="honeypot" aria-hidden="true">
+          <label for="website">Ne pas remplir</label>
+          <input id="website" name="website" tabindex="-1" autocomplete="off">
+        </div>
+        <label class="rights field full">
+          <input type="checkbox" name="rightsConfirmed" value="yes" required>
+          <span>Je confirme être autorisé à partager les informations et l’image du tracé proposées.</span>
+        </label>
+        <div class="submit-row">
+          <button class="submit-button" type="submit">Envoyer pour validation</button>
+          <span class="form-status" id="form-status" role="status" aria-live="polite"></span>
+        </div>
+      </form>
+    </section>
   </main>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    const sites = [
-      {
-        id: "nord", name: "Secteur Nord", place: "Démonstration · nord du Cotentin", type: "voie",
-        coordinates: [49.67, -1.72], description: "Exemple de fiche pour un site de voie. Ajoutez ici les accès, consignes locales et informations utiles avant publication.",
-        routes: [
-          { name: "La traversée des ajoncs", grade: "5b", length: "18 m", status: "Ouverte", line: "M20 60 L29 46 L38 49 L47 31 L57 35 L69 14" },
-          { name: "Le petit surplomb", grade: "6a", length: "22 m", status: "Ouverte", line: "M20 60 L30 54 L37 39 L47 42 L54 25 L64 30 L69 14" }
-        ]
-      },
-      {
-        id: "ouest", name: "Bloc de la côte Ouest", place: "Démonstration · façade ouest", type: "bloc",
-        coordinates: [49.56, -1.88], description: "Exemple de secteur de bloc. La fiche pourra préciser le nombre de blocs, les départs et les éventuelles restrictions d’accès.",
-        routes: [
-          { name: "Le passage du goéland", grade: "4", length: "6 mouvements", status: "Ouvert", line: "M15 57 L26 48 L35 35 L45 40 L55 23 L70 16" },
-          { name: "La dalle tranquille", grade: "5", length: "5 mouvements", status: "Ouvert", line: "M15 57 L24 50 L34 44 L44 36 L55 27 L70 16" }
-        ]
-      },
-      {
-        id: "est", name: "Paroi de l’Est", place: "Démonstration · centre-est", type: "voie",
-        coordinates: [49.53, -1.42], description: "Exemple de site de voie avec plusieurs lignes. Les données de topo et les conditions d’ouverture restent à confirmer.",
-        routes: [
-          { name: "Le granit du matin", grade: "5c", length: "20 m", status: "Ouverte", line: "M20 60 L27 51 L38 53 L44 37 L54 32 L61 21 L69 14" },
-          { name: "À marée haute", grade: "6b", length: "24 m", status: "Ouverte", line: "M20 60 L30 42 L37 46 L45 27 L55 34 L62 18 L69 14" },
-          { name: "Les prises cachées", grade: "5a", length: "16 m", status: "Fermée", line: "M20 60 L29 50 L38 42 L45 45 L54 29 L69 14" }
-        ]
-      },
-      {
-        id: "sud", name: "Blocs des landes", place: "Démonstration · sud du Cotentin", type: "bloc",
-        coordinates: [49.39, -1.57], description: "Exemple de zone de bloc. Les informations de protection, de respect du milieu et de stationnement sont à renseigner.",
-        routes: [
-          { name: "Le dos rond", grade: "6a", length: "7 mouvements", status: "Ouvert", line: "M15 57 L25 51 L33 36 L44 40 L52 25 L61 29 L70 16" },
-          { name: "Petit échauffement", grade: "3", length: "4 mouvements", status: "Ouvert", line: "M15 57 L27 48 L38 43 L49 35 L58 26 L70 16" }
-        ]
-      }
-    ];
-
-    const map = L.map("map", { scrollWheelZoom: false }).setView([49.54, -1.63], 9);
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 19,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-    }).addTo(map);
-
     const markers = new Map();
-    const iconFor = (type, selected = false) => L.divIcon({
-      className: "",
-      html: `<span style="display:block;width:${selected ? 22 : 18}px;height:${selected ? 22 : 18}px;border:3px solid white;border-radius:50%;background:${type === "bloc" ? "#e8854d" : "#214f40"};box-shadow:0 2px 8px #18372e66"></span>`,
-      iconSize: [selected ? 22 : 18, selected ? 22 : 18],
-      iconAnchor: [selected ? 11 : 9, selected ? 11 : 9]
-    });
+    let sites = [];
+    let activeSiteId = null;
+    let environmentFilter = "all";
+    let disciplineFilter = "all";
+    let map;
 
-    let activeSiteId = sites[0].id;
-    let activeFilter = "all";
+    const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, character => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[character]);
+
+    function markerColor(site) {
+      if (site.environment === "indoor") return "#5965a8";
+      return site.discipline === "bloc" ? "#e8854d" : "#214f40";
+    }
+
+    function iconFor(site, selected = false) {
+      const size = selected ? 22 : 18;
+      return L.divIcon({
+        className: "",
+        html: `<span style="display:block;width:${size}px;height:${size}px;border:3px solid white;border-radius:50%;background:${markerColor(site)};box-shadow:0 2px 8px #18372e66"></span>`,
+        iconSize: [size, size],
+        iconAnchor: [size / 2, size / 2]
+      });
+    }
 
     function routeSvg(line) {
-      return `<svg viewBox="0 0 86 72" role="img" aria-label="Schéma illustratif du tracé"><path d="M8 63 77 63M15 62 22 53 30 55 38 41 46 45 52 30 60 34 68 18 73 13" fill="none" stroke="#a9b5aa" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="${line}" fill="none" stroke="#e56e37" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="60" r="3" fill="#214f40"/><path d="M68 14h5v5" fill="none" stroke="#214f40" stroke-width="1.5"/></svg>`;
+      const trace = line || "M20 60 L29 46 L38 49 L47 31 L57 35 L69 14";
+      return `<svg viewBox="0 0 86 72" role="img" aria-label="Schéma illustratif du tracé"><path d="M8 63 77 63M15 62 22 53 30 55 38 41 46 45 52 30 60 34 68 18 73 13" fill="none" stroke="#a9b5aa" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="${trace}" fill="none" stroke="#e56e37" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="60" r="3" fill="#214f40"/><path d="M68 14h5v5" fill="none" stroke="#214f40" stroke-width="1.5"/></svg>`;
+    }
+
+    function matchesFilters(site) {
+      const matchesEnvironment = environmentFilter === "all" || site.environment === environmentFilter;
+      const disciplines = Array.isArray(site.disciplines) ? site.disciplines : [site.discipline];
+      const matchesDiscipline = disciplineFilter === "all" || disciplines.includes(disciplineFilter);
+      return matchesEnvironment && matchesDiscipline;
     }
 
     function renderDetails(site) {
       const details = document.getElementById("site-details");
-      if (!site || (activeFilter !== "all" && site.type !== activeFilter)) {
-        details.innerHTML = '<div class="select-hint" style="display:block">Choisissez un site sur la carte pour consulter ses secteurs.</div>';
+      if (!site) {
+        details.innerHTML = '<div class="select-hint" style="display:block">Aucun site ne correspond à ces filtres.</div>';
         return;
       }
-      const isBoulder = site.type === "bloc";
-      const visibleRoutes = site.routes;
+
+      const visibleRoutes = Array.isArray(site.routes) ? site.routes : [];
+      const environmentLabel = site.environment === "indoor" ? "Salle intérieure" : "Site extérieur";
+      const disciplineLabel = (site.disciplines || [site.discipline]).map(value => value === "bloc" ? "Bloc" : "Voie").join(" · ");
+      const sourceLink = site.sourceUrl
+        ? `<a class="site-source" href="${escapeHtml(site.sourceUrl)}" target="_blank" rel="noopener noreferrer">Source et informations pratiques ↗</a>`
+        : "";
+      const routesContent = visibleRoutes.length
+        ? visibleRoutes.map(route => {
+            const image = route.traceUrl
+              ? `<img class="route-photo" src="${escapeHtml(route.traceUrl)}" alt="Tracé de ${escapeHtml(route.name)}" loading="lazy" referrerpolicy="no-referrer">`
+              : routeSvg(route.line);
+            const length = route.length ? `${escapeHtml(route.length)} · ` : "";
+            const status = route.status || "À vérifier";
+            const note = route.notes ? `<p class="route-note">${escapeHtml(route.notes)}</p>` : "";
+            return `<article class="route">
+              <div class="route-sketch">${image}</div>
+              <div class="route-info">
+                <div class="route-title"><strong>${escapeHtml(route.name)}</strong><span class="grade">${escapeHtml(route.grade)}</span></div>
+                <div class="route-meta">${length}<span class="${status.toLowerCase().startsWith("ouvert") ? "open-state" : ""}">${escapeHtml(status)}</span></div>
+                ${note}
+              </div>
+            </article>`;
+          }).join("")
+        : '<p class="empty">Aucun topo publié pour le moment.</p>';
+
       details.innerHTML = `
         <div class="detail-top">
-          <div class="detail-head"><h2>${site.name}</h2><p>${site.place}</p></div>
-          <span class="type-badge ${isBoulder ? "boulder" : ""}">${isBoulder ? "Bloc" : "Voie"}</span>
+          <div class="detail-head"><h2>${escapeHtml(site.name)}</h2><p>${escapeHtml(site.place)}</p></div>
+          <span class="type-badge ${site.environment === "indoor" ? "indoor" : ""}">${environmentLabel}</span>
         </div>
-        <p class="site-description">${site.description}</p>
-        <div class="section-title"><h3>${isBoulder ? "Blocs" : "Voies"} et lignes</h3><span>${visibleRoutes.length} tracés</span></div>
-        <div class="routes">${visibleRoutes.map(route => `
-          <article class="route">
-            <div class="route-sketch">${routeSvg(route.line)}</div>
-            <div class="route-info">
-              <div class="route-title"><strong>${route.name}</strong><span class="grade">${route.grade}</span></div>
-              <div class="route-meta">${route.length} · <span class="${route.status.startsWith("Ouvert") ? "open-state" : ""}">${route.status}</span></div>
-            </div>
-          </article>`).join("")}</div>`;
+        <p class="site-description">${escapeHtml(site.description)}</p>
+        <div class="section-title"><h3>${disciplineLabel}</h3><span>${visibleRoutes.length} topo${visibleRoutes.length > 1 ? "s" : ""}</span></div>
+        <div class="routes">${routesContent}</div>
+        ${site.accessNote ? `<p class="access-note">${escapeHtml(site.accessNote)}</p>` : ""}
+        ${sourceLink}`;
     }
 
     function selectSite(site) {
@@ -251,18 +342,18 @@
       renderDetails(site);
       sites.forEach(item => {
         const marker = markers.get(item.id);
-        if (marker) marker.setIcon(iconFor(item.type, item.id === activeSiteId));
+        if (marker) marker.setIcon(iconFor(item, item.id === activeSiteId));
       });
     }
 
     function renderMarkers() {
       sites.forEach(site => {
-        const shouldShow = activeFilter === "all" || site.type === activeFilter;
+        const shouldShow = matchesFilters(site);
         const marker = markers.get(site.id);
         if (shouldShow && !marker) {
-          const created = L.marker(site.coordinates, { icon: iconFor(site.type, site.id === activeSiteId) })
+          const created = L.marker(site.coordinates, { icon: iconFor(site, site.id === activeSiteId) })
             .addTo(map)
-            .bindPopup(`<div class="popup-title">${site.name}</div><div class="popup-type">${site.type === "bloc" ? "Bloc" : "Voie"} · emplacement de démonstration</div>`);
+            .bindPopup(`<div class="popup-title">${escapeHtml(site.name)}</div><div class="popup-type">${site.environment === "indoor" ? "Salle intérieure" : "Site extérieur"} · ${escapeHtml(site.place)}</div>`);
           created.on("click", () => selectSite(site));
           markers.set(site.id, created);
         } else if (!shouldShow && marker) {
@@ -270,27 +361,94 @@
           markers.delete(site.id);
         }
       });
-      const count = sites.filter(site => activeFilter === "all" || site.type === activeFilter).length;
-      document.getElementById("site-count").textContent = count;
-      const selected = sites.find(site => site.id === activeSiteId);
-      if (!selected || (activeFilter !== "all" && selected.type !== activeFilter)) {
-        const next = sites.find(site => activeFilter === "all" || site.type === activeFilter);
-        if (next) selectSite(next);
-        else renderDetails(null);
-      } else {
+
+      const visibleSites = sites.filter(matchesFilters);
+      document.getElementById("site-count").textContent = visibleSites.length;
+      const selected = visibleSites.find(site => site.id === activeSiteId);
+      if (selected) {
         renderDetails(selected);
+      } else if (visibleSites.length) {
+        selectSite(visibleSites[0]);
+      } else {
+        activeSiteId = null;
+        renderDetails(null);
       }
     }
 
-    document.querySelectorAll(".filter").forEach(button => {
+    document.querySelectorAll("[data-environment]").forEach(button => {
       button.addEventListener("click", () => {
-        activeFilter = button.dataset.filter;
-        document.querySelectorAll(".filter").forEach(item => item.setAttribute("aria-pressed", String(item === button)));
+        environmentFilter = button.dataset.environment;
+        document.querySelectorAll("[data-environment]").forEach(item => item.setAttribute("aria-pressed", String(item === button)));
         renderMarkers();
       });
     });
 
-    renderMarkers();
+    document.querySelectorAll("[data-discipline]").forEach(button => {
+      button.addEventListener("click", () => {
+        disciplineFilter = button.dataset.discipline;
+        document.querySelectorAll("[data-discipline]").forEach(item => item.setAttribute("aria-pressed", String(item === button)));
+        renderMarkers();
+      });
+    });
+
+    async function loadSites() {
+      const response = await fetch("topos.json", { cache: "no-store" });
+      if (!response.ok) throw new Error(`Chargement des sites impossible (${response.status}).`);
+      const data = await response.json();
+      if (!Array.isArray(data)) throw new Error("Le fichier topos.json doit contenir une liste de sites.");
+      sites = data;
+      if (!sites.length) throw new Error("Aucun site n'est configuré.");
+
+      const siteSelect = document.getElementById("topo-site");
+      sites.forEach(site => {
+        const option = document.createElement("option");
+        option.value = site.id;
+        option.textContent = `${site.name} — ${site.place}`;
+        siteSelect.append(option);
+      });
+
+      map = L.map("map", { scrollWheelZoom: false }).setView([49.58, -1.65], 9);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+      }).addTo(map);
+      activeSiteId = sites[0].id;
+      renderMarkers();
+    }
+
+    document.getElementById("topo-form").addEventListener("submit", async event => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const status = document.getElementById("form-status");
+      const fields = new FormData(form);
+      const payload = Object.fromEntries(fields.entries());
+      status.textContent = "Envoi de la proposition…";
+
+      try {
+        const response = await fetch("api.php?action=submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const responseBody = await response.text();
+        let result;
+        try {
+          result = JSON.parse(responseBody);
+        } catch {
+          throw new Error("Le serveur PHP n’est pas disponible ou n’a pas renvoyé une réponse JSON.");
+        }
+        if (!response.ok) throw new Error(result.error || `Erreur serveur (${response.status}).`);
+        status.textContent = result.message;
+        form.reset();
+      } catch (error) {
+        status.textContent = error.message || "Impossible d'envoyer la proposition. Vérifiez que le site est hébergé avec PHP.";
+      }
+    });
+
+    loadSites().catch(error => {
+      document.getElementById("site-details").innerHTML = `<p class="empty">${escapeHtml(error.message)}</p>`;
+      document.getElementById("form-status").textContent = "Le catalogue des sites n'a pas pu être chargé.";
+    });
   </script>
 </body>
 </html>

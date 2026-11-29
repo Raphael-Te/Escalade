@@ -1,62 +1,73 @@
 # Topo Escalade Cotentin
 
-Prototype de site associatif pour découvrir les sites d'escalade du Cotentin et consulter leurs voies ou blocs.
+Prototype associatif pour repérer les sites d'escalade du Cotentin, consulter leurs topos et proposer de nouvelles voies ou blocs.
 
-> **Données fictives :** les sites, emplacements, voies, cotations et statuts présents dans cette version sont uniquement des exemples d'interface. Ils ne constituent pas un topo et ne doivent pas être utilisés pour préparer une sortie. Remplacez-les par des informations vérifiées et publiables avant toute mise en ligne.
+## Fonctionnalités
 
-## Fonctionnalités du prototype
+- Carte Leaflet avec filtres par environnement (extérieur/intérieur) et discipline (voie/bloc).
+- Sites extérieurs de démonstration et salles intérieures référencées dans [`topos.json`](./topos.json).
+- Formulaire public de proposition d'un topo, avec lien HTTPS facultatif vers son image.
+- File de modération : une proposition n'est pas publiée avant vérification par l'association.
+- Page d'administration PHP pour approuver ou refuser les propositions.
+- Les topos approuvés sont ajoutés au catalogue JSON, que la carte recharge.
 
-- Carte interactive basée sur Leaflet et les fonds OpenStreetMap.
-- Filtre des sites par type : voie ou bloc.
-- Fiche du site sélectionné et liste de lignes avec cotation, longueur ou nombre de mouvements et état d'ouverture.
-- Schémas de tracés illustratifs générés dans la page.
-- Mise en page adaptée aux écrans mobiles.
+## Salles intérieures référencées
 
-## Lancer le site en local
+Les trois murs de Baquesne, Digosville et Flamanville sont listés par le [Club Alpin Français du Cotentin](https://cotentin.ffcam.fr/infos.html). Ils sont utilisés lors de créneaux associatifs et ne sont pas présentés comme des salles en accès libre.
 
-La carte et les bibliothèques Leaflet sont chargées depuis Internet. Une connexion est donc nécessaire.
+[The Roof Cherbourg](https://www.theroofcherbourg.com/) est à Martinvast. Ses horaires, tarifs et conditions d'accès peuvent changer : consultez directement la salle avant de vous déplacer.
 
-Depuis la racine du projet, lancez un serveur statique, par exemple avec Python :
+Les emplacements et pratiques ont été relevés sur les pages officielles citées dans [`topos.json`](./topos.json). Vérifiez toujours les informations auprès des structures concernées.
+
+## Démarrer en local
+
+Le site utilise des bibliothèques et fonds de carte chargés depuis Internet. Il faut PHP 8.1 ou plus récent pour envoyer et modérer les propositions.
+
+Depuis la racine du projet :
 
 ```bash
-python3 -m http.server 8000
+mkdir -p "$HOME/topo-data"
+export TOPO_STORAGE_DIR="$HOME/topo-data"
+export TOPO_ADMIN_PASSWORD='remplacer-par-un-secret-long-et-unique'
+php -S 127.0.0.1:8000
 ```
 
-Puis ouvrez [http://localhost:8000](http://localhost:8000).
+- Site : [http://127.0.0.1:8000](http://127.0.0.1:8000)
+- Modération : [http://127.0.0.1:8000/admin.php](http://127.0.0.1:8000/admin.php)
 
-## Technologies
+Le mot de passe doit comporter au moins 16 caractères. Ne le mettez jamais dans le dépôt. Le dossier `TOPO_STORAGE_DIR` doit exister, être accessible en écriture par PHP et rester **hors du dossier public du site** ; il contient les propositions en attente.
 
-- HTML, CSS et JavaScript sans étape de compilation.
-- [Leaflet](https://leafletjs.com/) pour la carte.
-- [OpenStreetMap](https://www.openstreetmap.org/copyright) pour le fond cartographique.
+## Hébergement
 
-## Améliorations possibles
+GitHub Pages ne peut pas exécuter PHP. Pour utiliser le formulaire et l'administration, déployez le projet sur un hébergement compatible PHP 8.1+ et HTTPS, configurez les variables d'environnement `TOPO_STORAGE_DIR` et `TOPO_ADMIN_PASSWORD`, et donnez au serveur le droit d'écrire dans `topos.json`.
 
-### Priorité avant une mise en ligne publique
+L'approbation met à jour `topos.json` sur le serveur afin que la carte affiche le topo. Cette modification n'est pas automatiquement renvoyée vers GitHub : prévoyez une synchronisation/déploiement adapté avant une mise en production.
 
-1. **Collecter et valider les sites** avec l'association et les personnes qui gèrent les accès : coordonnées, statut, autorisations, stationnement, périodes de fermeture et consignes de sécurité.
-2. **Remplacer les exemples** par des données vérifiées, avec une date de mise à jour et une personne référente.
-3. **Vérifier les droits de publication** des topos, photos, tracés, noms et cotations. Ne pas publier d'accès sensibles sans accord.
+## Modération et sécurité
 
-### Évolutions fonctionnelles
+1. Le visiteur choisit un site, décrit la voie ou le bloc, ajoute une cotation, un état et éventuellement un lien d'image HTTPS.
+2. `api.php` valide les champs et enregistre la suggestion dans `TOPO_STORAGE_DIR/pending-topos.json`, hors du dossier public.
+3. Un bénévole se connecte sur `admin.php`, vérifie l'existence du topo, l'accès au site, l'état d'ouverture et les droits sur l'image, puis approuve ou refuse.
+4. Une approbation ajoute le topo à `topos.json`, utilisé par la carte.
 
-- Séparer les données des pages dans un fichier JSON ou GeoJSON, avec une fiche par site et secteur.
-- Ajouter une page détaillée par site : accès, approche, équipement, conditions, recommandations et liens utiles.
-- Remplacer les tracés schématiques par des images ou topos autorisés, avec légende et crédits.
-- Ajouter la recherche, les filtres par difficulté, longueur, orientation et état d'ouverture.
-- Permettre à des bénévoles habilités de proposer une modification, avec validation avant publication.
-- Ajouter une date de vérification et un moyen de signaler une information obsolète.
-- Améliorer l'accessibilité : navigation clavier, contrastes, descriptions des tracés et alternatives à la carte.
-- Prévoir une stratégie de sauvegarde et évaluer les conditions d'utilisation et limites de charge du fournisseur de cartes.
+Le panneau d'administration utilise une session protégée, un jeton CSRF, une limite de tentatives par session et un mot de passe configuré côté serveur. En production, ajoutez aussi une limitation de débit au niveau de l'hébergeur ou du reverse proxy. Utilisez HTTPS et n'exposez jamais le dossier de stockage.
 
-## Structure actuelle
+## Structure
 
 ```text
 .
-├── index.html   # Prototype interactif et données de démonstration
-└── README.md    # Présentation, lancement et pistes d'évolution
+├── index.html   # Carte, filtres et formulaire de proposition
+├── topos.json   # Catalogue publié des sites et topos
+├── api.php      # Validation et réception des propositions
+├── admin.php    # Authentification et modération
+├── storage.php  # Stockage JSON verrouillé et configuration
+└── README.md
 ```
 
-## Contributions
+## Sources et données
 
-Avant de proposer une information sur un site réel, vérifiez qu'elle peut être partagée et qu'elle ne compromet ni l'accès, ni la sécurité, ni la protection du milieu naturel. Les contributions au contenu devraient inclure une source ou une personne référente et une date de vérification.
+- [The Roof Cherbourg](https://www.theroofcherbourg.com/)
+- [Club Alpin Français du Cotentin — lieux et horaires](https://cotentin.ffcam.fr/infos.html)
+- [OpenStreetMap — attribution](https://www.openstreetmap.org/copyright)
+
+Les quatre sites extérieurs et leurs itinéraires de démonstration dans le catalogue sont fictifs : ne les utilisez pas pour préparer une sortie. Les salles intérieures sont des structures réelles, mais les informations pratiques doivent être confirmées sur leurs sites respectifs. Avant toute publication, vérifiez l'autorisation de diffuser les images, noms, cotations et accès.
