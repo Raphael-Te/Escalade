@@ -4,7 +4,7 @@ Prototype associatif pour repérer les sites d'escalade du Cotentin, consulter l
 
 ## Fonctionnalités
 
-- Carte schématique interactive du Cotentin, dessinée en SVG natif (sans bibliothèque ni fond de carte externe).
+- Carte interactive Leaflet sur fond OpenStreetMap, avec marqueurs positionnés à partir des coordonnées des sites.
 - Filtres par environnement (extérieur/intérieur) et discipline (voie/bloc).
 - Catalogue des sites référencés dans [topos.json](./topos.json).
 - Formulaire public de proposition d'un topo, avec lien HTTPS facultatif vers son image.
@@ -25,7 +25,7 @@ Prototype associatif pour repérer les sites d'escalade du Cotentin, consulter l
 - **Bloc :** Le Bois des Roches (Rocheville) et la Forêt de Sideville.
 - **Voie :** La Roche qui Pend et Landemer / Castel Vendon.
 
-Les sites extérieurs sont ajoutés sans voie ni bloc détaillé : les listes routes restent vides tant que les topos et tracés n'ont pas été fournis ou validés. Certains repères cartographiques (notamment le centre du Bois des Roches et La Juliennerie pour ARCADE) sont approximatifs et ne désignent pas nécessairement un accès ou un secteur de grimpe. Vérifiez le topo de référence, l'accès et les conditions du site avant toute sortie.
+Les sites extérieurs sont ajoutés sans voie ni bloc détaillé : les listes routes restent vides tant que les topos et tracés n'ont pas été fournis ou validés. Certains marqueurs (notamment le centre du Bois des Roches et La Juliennerie pour ARCADE) sont approximatifs et ne désignent pas nécessairement un accès ou un secteur de grimpe. Le fond OpenStreetMap ne remplace pas un topo : vérifiez les informations d'accès et les conditions du site avant toute sortie.
 
 ## Sources et données
 
@@ -35,13 +35,13 @@ Les sites extérieurs sont ajoutés sans voie ni bloc détaillé : les listes ro
 - [Caffmeux — Rocheville](https://sites.google.com/view/caffmeux/escalade-en-normandie/rocheville) et [topo de Sideville](https://escalade-normandie.com/wp-content/uploads/2018/07/topo-sideville-v2.pdf).
 - [Camptocamp — Sideville](https://www.camptocamp.org/waypoints/109498) : repère du site de bloc, sous licence [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
 - [Tourisme en Cotentin — La Roche qui Pend](https://www.encotentin.fr/loisirs/falaise-de-la-fauconniere-et-la-roche-qui-pend/).
-- [OpenStreetMap — attribution](https://www.openstreetmap.org/copyright) pour les repères cartographiques issus de cette source.
+- [OpenStreetMap — attribution](https://www.openstreetmap.org/copyright) pour le fond de carte et les repères issus de cette source.
 
 Les informations d'accès, d'ouverture et d'équipement peuvent évoluer. Avant publication, vérifiez les données auprès des associations ou gestionnaires et assurez-vous d'avoir le droit de diffuser les images, noms et cotations.
 
 ## Démarrer en local
 
-L'interface est écrite en HTML, CSS et JavaScript natifs, sans dépendance à installer. Le catalogue est chargé avec `fetch`, donc le site doit être servi en HTTP (ne pas ouvrir directement `index.html` en `file://`). La carte est schématique : elle ne remplace pas un fond topographique et ne doit pas servir à la navigation sur le terrain.
+L'interface est écrite en HTML, CSS et JavaScript natifs ; Leaflet 1.9.4 est chargé depuis un CDN et les tuiles depuis OpenStreetMap. Aucun paquet npm n'est nécessaire, mais une connexion Internet est requise pour le fond de carte. Le catalogue est chargé avec `fetch`, donc le site doit être servi en HTTP (ne pas ouvrir directement `index.html` en `file://`). Les marqueurs peuvent être approximatifs : la carte ne remplace pas un topo de référence.
 
 ### Aperçu statique
 
@@ -88,7 +88,7 @@ Le panneau d'administration utilise une session protégée, un jeton CSRF, une l
 
 ```text
 .
-├── index.html   # Carte, filtres et formulaire de proposition
+├── index.html   # Carte Leaflet, filtres et formulaire de proposition
 ├── topos.json   # Catalogue publié des sites et topos
 ├── api.php      # Validation et réception des propositions
 ├── admin.php    # Authentification et modération
