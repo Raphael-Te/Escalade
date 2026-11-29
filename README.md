@@ -4,7 +4,8 @@ Prototype associatif pour repérer les sites d'escalade du Cotentin, consulter l
 
 ## Fonctionnalités
 
-- Carte Leaflet avec filtres par environnement (extérieur/intérieur) et discipline (voie/bloc).
+- Carte schématique interactive du Cotentin, dessinée en SVG natif (sans bibliothèque ni fond de carte externe).
+- Filtres par environnement (extérieur/intérieur) et discipline (voie/bloc).
 - Catalogue des sites référencés dans [topos.json](./topos.json).
 - Formulaire public de proposition d'un topo, avec lien HTTPS facultatif vers son image.
 - File de modération : une proposition n'est pas publiée avant vérification par l'association.
@@ -34,15 +35,27 @@ Les sites extérieurs sont ajoutés sans voie ni bloc détaillé : les listes ro
 - [Caffmeux — Rocheville](https://sites.google.com/view/caffmeux/escalade-en-normandie/rocheville) et [topo de Sideville](https://escalade-normandie.com/wp-content/uploads/2018/07/topo-sideville-v2.pdf).
 - [Camptocamp — Sideville](https://www.camptocamp.org/waypoints/109498) : repère du site de bloc, sous licence [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
 - [Tourisme en Cotentin — La Roche qui Pend](https://www.encotentin.fr/loisirs/falaise-de-la-fauconniere-et-la-roche-qui-pend/).
-- [OpenStreetMap — attribution](https://www.openstreetmap.org/copyright).
+- [OpenStreetMap — attribution](https://www.openstreetmap.org/copyright) pour les repères cartographiques issus de cette source.
 
 Les informations d'accès, d'ouverture et d'équipement peuvent évoluer. Avant publication, vérifiez les données auprès des associations ou gestionnaires et assurez-vous d'avoir le droit de diffuser les images, noms et cotations.
 
 ## Démarrer en local
 
-Le site utilise des bibliothèques et fonds de carte chargés depuis Internet. Il faut PHP 8.1 ou plus récent pour envoyer et modérer les propositions.
+L'interface est écrite en HTML, CSS et JavaScript natifs, sans dépendance à installer. Le catalogue est chargé avec `fetch`, donc le site doit être servi en HTTP (ne pas ouvrir directement `index.html` en `file://`). La carte est schématique : elle ne remplace pas un fond topographique et ne doit pas servir à la navigation sur le terrain.
 
-Depuis la racine du projet :
+### Aperçu statique
+
+Pour afficher la carte, le catalogue et les filtres sans activer le formulaire :
+
+```bash
+python3 -m http.server 8000
+```
+
+Ouvrez [http://127.0.0.1:8000](http://127.0.0.1:8000). Le formulaire de proposition et la modération nécessitent le backend PHP décrit ci-dessous.
+
+### Formulaire et modération
+
+PHP 8.1 ou plus récent est nécessaire pour envoyer et modérer les propositions. Depuis la racine du projet :
 
 ```bash
 mkdir -p "$HOME/topo-data"
@@ -54,20 +67,20 @@ php -S 127.0.0.1:8000
 - Site : [http://127.0.0.1:8000](http://127.0.0.1:8000)
 - Modération : [http://127.0.0.1:8000/admin.php](http://127.0.0.1:8000/admin.php)
 
-Le mot de passe doit comporter au moins 16 caractères. Ne le mettez jamais dans le dépôt. Le dossier TOPO_STORAGE_DIR doit exister, être accessible en écriture par PHP et rester **hors du dossier public du site** ; il contient les propositions en attente.
+Le mot de passe doit comporter au moins 16 caractères. Ne le mettez jamais dans le dépôt. Le dossier `TOPO_STORAGE_DIR` doit exister, être accessible en écriture par PHP et rester **hors du dossier public du site** ; il contient les propositions en attente.
 
 ## Hébergement
 
-GitHub Pages ne peut pas exécuter PHP. Pour utiliser le formulaire et l'administration, déployez le projet sur un hébergement compatible PHP 8.1+ et HTTPS, configurez les variables d'environnement TOPO_STORAGE_DIR et TOPO_ADMIN_PASSWORD, et donnez au serveur le droit d'écrire dans topos.json.
+GitHub Pages peut afficher la version statique, mais ne peut pas exécuter PHP : le formulaire et l'administration nécessitent un hébergement compatible PHP 8.1+ et HTTPS. Configurez les variables d'environnement `TOPO_STORAGE_DIR` et `TOPO_ADMIN_PASSWORD`, et donnez au serveur le droit d'écrire dans `topos.json`.
 
-L'approbation met à jour topos.json sur le serveur afin que la carte affiche le topo. Cette modification n'est pas automatiquement renvoyée vers GitHub : prévoyez une synchronisation/déploiement adapté avant une mise en production.
+L'approbation met à jour `topos.json` sur le serveur afin que la carte affiche le topo. Cette modification n'est pas automatiquement renvoyée vers GitHub : prévoyez une synchronisation/déploiement adapté avant une mise en production.
 
 ## Modération et sécurité
 
 1. Le visiteur choisit un site, décrit la voie ou le bloc, ajoute une cotation, un état et éventuellement un lien d'image HTTPS.
-2. api.php valide les champs et enregistre la suggestion dans TOPO_STORAGE_DIR/pending-topos.json, hors du dossier public.
-3. Un bénévole se connecte sur admin.php, vérifie l'existence du topo, l'accès au site, l'état d'ouverture et les droits sur l'image, puis approuve ou refuse.
-4. Une approbation ajoute le topo à topos.json, utilisé par la carte.
+2. `api.php` valide les champs et enregistre la suggestion dans `TOPO_STORAGE_DIR/pending-topos.json`, hors du dossier public.
+3. Un bénévole se connecte sur `admin.php`, vérifie l'existence du topo, l'accès au site, l'état d'ouverture et les droits sur l'image, puis approuve ou refuse.
+4. Une approbation ajoute le topo à `topos.json`, utilisé par la carte.
 
 Le panneau d'administration utilise une session protégée, un jeton CSRF, une limite de tentatives par session et un mot de passe configuré côté serveur. En production, ajoutez aussi une limitation de débit au niveau de l'hébergeur ou du reverse proxy. Utilisez HTTPS et n'exposez jamais le dossier de stockage.
 
